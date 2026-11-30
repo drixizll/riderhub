@@ -107,8 +107,8 @@
                         ['name' => 'Casinglot, Tagoloan, Misamis Oriental', 'lat' => 8.5267, 'lng' => 124.7574],
                         ['name' => 'Santa Cruz, Tagoloan, Misamis Oriental', 'lat' => 8.5415, 'lng' => 124.7495],
                         ['name' => 'Sta. Ana, Tagoloan, Misamis Oriental', 'lat' => 8.5553, 'lng' => 124.7706],
-                        ['name' => 'Natumolan, Tagoloan, Misamis Oriental', 'lat' => 8.5515, 'lng' => 124.7615],
-                        ['name' => 'Mohon, Tagoloan, Misamis Oriental', 'lat' => 8.5320, 'lng' => 124.7710],
+                        ['name' => 'Natumolan, Tagoloan, Misamis Oriental', 'lat' => 8.5320, 'lng' => 124.7710],
+                        ['name' => 'Mohon, Tagoloan, Misamis Oriental', 'lat' => 8.5407, 'lng' => 124.7830],
                         ['name' => 'Gracia, Tagoloan, Misamis Oriental', 'lat' => 8.5290, 'lng' => 124.7485],
                         ['name' => 'Rosario, Tagoloan, Misamis Oriental', 'lat' => 8.5160, 'lng' => 124.7820],
                         ['name' => 'Sugbongcogon, Tagoloan, Misamis Oriental', 'lat' => 8.5495, 'lng' => 124.7455],
@@ -168,6 +168,7 @@
                             }
                         }"
                         @click.outside="open = false"
+                        @riderhub-sync-address.window="if ($event.detail?.name === 'pickup') { query = $event.detail.address; open = false; }"
                         class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                     >
                         <div class="flex items-center gap-3">
@@ -211,6 +212,7 @@
                             }
                         }"
                         @click.outside="open = false"
+                        @riderhub-sync-address.window="if ($event.detail?.name === 'dropoff') { query = $event.detail.address; open = false; }"
                         class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                     >
                         <div class="flex items-center gap-3">
@@ -585,11 +587,84 @@
                 }
             }
 
+            function syncAddressText(name, address) {
+                if (!points[name] || !address) return;
+                points[name].address.value = address;
+                window.dispatchEvent(new CustomEvent('riderhub-sync-address', {
+                    detail: { name, address },
+                }));
+            }
+
+            async function reverseGeocode(lat, lng) {
+                // Primary: ArcGIS World GeocodeServer (excellent Philippine barangay/zone & street accuracy, e.g., Mohon, Tagoloan)
+                try {
+                    const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=pjson&location=${encodeURIComponent(lng)},${encodeURIComponent(lat)}`;
+                    const arcRes = await fetch(arcUrl, { headers: { Accept: 'application/json' } });
+                    if (arcRes.ok) {
+                        const arc = await arcRes.json();
+                        const a = arc?.address || {};
+                        const streetOrPlace = a.Address || a.PlaceName || '';
+                        const barangay = a.Neighborhood || a.District || '';
+                        const city = a.City || '';
+                        const province = a.Subregion || a.Region || '';
+                        const parts = [streetOrPlace, barangay, city, province]
+                            .map((s) => String(s || '').trim())
+                            .filter(Boolean);
+                        // Remove case-insensitive duplicates while preserving order
+                        const seen = new Set();
+                        const unique = parts.filter((p) => {
+                            const key = p.toLowerCase();
+                            if (seen.has(key)) return false;
+                            seen.add(key);
+                            return true;
+                        });
+                        if (unique.length >= 2) {
+                            return unique.join(', ');
+                        }
+                        if (a.Match_addr) {
+                            return String(a.Match_addr).replace(/,\s*Northern Mindanao$/i, '').trim();
+                        }
+                    }
+                } catch {}
+
+                // Fallback: OpenStreetMap Nominatim (zoom=18 for street/building detail)
+                try {
+                    const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+                    const revRes = await fetch(revUrl, { headers: { Accept: 'application/json' } });
+                    if (revRes.ok) {
+                        const rev = await revRes.json();
+                        const a = rev.address || {};
+                        const parts = [
+                            a.amenity || a.building || a.road,
+                            a.neighbourhood || a.quarter || a.suburb || a.village || a.hamlet || a.barangay,
+                            a.town || a.city || a.municipality,
+                            a.province || a.state,
+                        ].filter(Boolean);
+                        if (parts.length) {
+                            return [...new Set(parts)].join(', ');
+                        }
+                        if (rev.display_name) {
+                            return String(rev.display_name).split(',').slice(0, 3).join(',').trim();
+                        }
+                    }
+                } catch {}
+
+                return `Pinned Location (${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)})`;
+            }
+
+            let gpsAccuracyCircle = null;
+
             Object.entries(points).forEach(([name, point]) => {
                 setPoint(name, Number(point.lat.value), Number(point.lng.value));
-                point.marker.on('dragend', (event) => {
+                point.marker.on('dragend', async (event) => {
                     const position = event.target.getLatLng();
                     setPoint(name, position.lat, position.lng);
+                    if (name === 'pickup' && gpsAccuracyCircle) {
+                        map.removeLayer(gpsAccuracyCircle);
+                        gpsAccuracyCircle = null;
+                    }
+                    const resolved = await reverseGeocode(position.lat, position.lng);
+                    syncAddressText(name, resolved);
                 });
                 document.querySelector(`[data-select-point="${name}"]`).addEventListener('click', () => {
                     selectedPoint = name;
@@ -605,12 +680,16 @@
                 button.addEventListener('click', () => {
                     const place = JSON.parse(button.dataset.quickPin);
                     setPoint(selectedPoint, place.lat, place.lng);
-                    points[selectedPoint].address.value = place.name;
+                    syncAddressText(selectedPoint, place.name);
                     map.setView([place.lat, place.lng], 15);
                 });
             });
 
-            map.on('click', (event) => setPoint(selectedPoint, event.latlng.lat, event.latlng.lng));
+            map.on('click', async (event) => {
+                setPoint(selectedPoint, event.latlng.lat, event.latlng.lng);
+                const resolved = await reverseGeocode(event.latlng.lat, event.latlng.lng);
+                syncAddressText(selectedPoint, resolved);
+            });
 
             async function findAddress(name, silent = false) {
                 const point = points[name];
@@ -715,8 +794,57 @@
                 document.getElementById('delivery-fields').classList.toggle('hidden', event.target.value !== 'delivery');
             });
 
+            function getAccurateGpsPosition() {
+                return new Promise((resolve, reject) => {
+                    let bestPos = null;
+                    let settled = false;
+                    let watchId = null;
+
+                    const finish = () => {
+                        if (settled) return;
+                        settled = true;
+                        if (watchId !== null) {
+                            navigator.geolocation.clearWatch(watchId);
+                        }
+                        if (bestPos) {
+                            resolve(bestPos);
+                        } else {
+                            reject(new Error('No GPS reading received'));
+                        }
+                    };
+
+                    // Collect up to 4.5s of readings to let mobile GPS satellites lock in (instead of stale cell-tower fix)
+                    const maxWaitTimer = window.setTimeout(finish, 4500);
+
+                    watchId = navigator.geolocation.watchPosition(
+                        (pos) => {
+                            if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) {
+                                bestPos = pos;
+                            }
+                            // Stop immediately once we get a tight satellite GPS lock (<= 35 meters)
+                            if (pos.coords.accuracy <= 35) {
+                                window.clearTimeout(maxWaitTimer);
+                                finish();
+                            }
+                        },
+                        (err) => {
+                            if (bestPos) {
+                                window.clearTimeout(maxWaitTimer);
+                                finish();
+                            } else if (!settled) {
+                                settled = true;
+                                window.clearTimeout(maxWaitTimer);
+                                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                                reject(err);
+                            }
+                        },
+                        { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 },
+                    );
+                });
+            }
+
             const locBtn = document.getElementById('use-current-location');
-            locBtn?.addEventListener('click', () => {
+            locBtn?.addEventListener('click', async () => {
                 if (!navigator.geolocation) {
                     window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
                         detail: { message: 'GPS geolocation is not supported on this device/browser. Please tap your pickup location on the map.' },
@@ -725,60 +853,55 @@
                 }
                 const origHtml = locBtn.innerHTML;
                 locBtn.disabled = true;
-                locBtn.textContent = 'Locating your GPS…';
+                locBtn.textContent = 'Locking GPS satellite…';
 
-                navigator.geolocation.getCurrentPosition(
-                    async ({ coords }) => {
-                        try {
-                            if (!serviceBounds.contains([coords.latitude, coords.longitude])) {
-                                window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
-                                    detail: { message: `Your current GPS location appears to be outside ${mapCfg.region_name}. RiderHub operates within Tagoloan & Misamis Oriental — please pick a local pin on the map.` },
-                                }));
-                                return;
-                            }
-
-                            setPoint('pickup', coords.latitude, coords.longitude, true);
-                            map.setView([coords.latitude, coords.longitude], 16);
-
-                            // Reverse-geocode GPS coordinates into a human-readable Pickup address automatically
-                            let resolvedAddr = `Current Location (${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)})`;
-                            try {
-                                const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(coords.latitude)}&lon=${encodeURIComponent(coords.longitude)}`;
-                                const revRes = await fetch(revUrl, { headers: { Accept: 'application/json' } });
-                                if (revRes.ok) {
-                                    const rev = await revRes.json();
-                                    const a = rev.address || {};
-                                    const parts = [
-                                        a.road || a.neighbourhood || a.suburb || a.village,
-                                        a.quarter || a.hamlet || a.barangay,
-                                        a.town || a.city || a.municipality,
-                                        a.province || a.state,
-                                    ].filter(Boolean);
-                                    if (parts.length) {
-                                        resolvedAddr = [...new Set(parts)].join(', ');
-                                    } else if (rev.display_name) {
-                                        resolvedAddr = String(rev.display_name).split(',').slice(0, 3).join(',').trim();
-                                    }
-                                }
-                            } catch {}
-
-                            points.pickup.address.value = resolvedAddr;
-                            // Sync Alpine x-model cleanly without re-triggering forward geocode
-                            points.pickup.address.dispatchEvent(new Event('change'));
-                        } finally {
-                            locBtn.disabled = false;
-                            locBtn.innerHTML = origHtml;
-                        }
-                    },
-                    () => {
-                        locBtn.disabled = false;
-                        locBtn.innerHTML = origHtml;
+                try {
+                    const { coords } = await getAccurateGpsPosition();
+                    if (!serviceBounds.contains([coords.latitude, coords.longitude])) {
                         window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
-                            detail: { message: 'Unable to access your current GPS location. Please enable Location permission in your phone or browser settings and try again.' },
+                            detail: { message: `Your current GPS location appears to be outside ${mapCfg.region_name}. RiderHub operates within Tagoloan & Misamis Oriental — please pick a local pin on the map.` },
                         }));
-                    },
-                    { enableHighAccuracy: true, timeout: 10000 },
-                );
+                        return;
+                    }
+
+                    setPoint('pickup', coords.latitude, coords.longitude, false);
+                    map.setView([coords.latitude, coords.longitude], 17);
+
+                    if (gpsAccuracyCircle) {
+                        map.removeLayer(gpsAccuracyCircle);
+                    }
+                    const accMeters = Math.round(coords.accuracy || 0);
+                    if (accMeters > 0) {
+                        gpsAccuracyCircle = L.circle([coords.latitude, coords.longitude], {
+                            radius: Math.min(accMeters, 600),
+                            color: '#6366f1',
+                            fillColor: '#6366f1',
+                            fillOpacity: 0.12,
+                            weight: 1.5,
+                        }).addTo(map);
+                    }
+
+                    const coordLabel = document.querySelector('[data-coordinates="pickup"]');
+                    if (coordLabel && accMeters > 0) {
+                        coordLabel.textContent = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} · GPS ±${accMeters}m`;
+                    }
+
+                    const resolvedAddr = await reverseGeocode(coords.latitude, coords.longitude);
+                    syncAddressText('pickup', resolvedAddr);
+
+                    if (accMeters > 200) {
+                        window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                            detail: { message: `Device location accuracy is ±${accMeters}m (Wi-Fi/network estimate). If the pin is slightly off, drag the purple "P" pin on the map to your exact spot — your pickup address will update automatically.` },
+                        }));
+                    }
+                } catch {
+                    window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                        detail: { message: 'Unable to access your current GPS location. Please enable High-Accuracy Location permission in your phone or browser settings and try again.' },
+                    }));
+                } finally {
+                    locBtn.disabled = false;
+                    locBtn.innerHTML = origHtml;
+                }
             });
         });
     </script>

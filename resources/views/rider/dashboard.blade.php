@@ -339,6 +339,8 @@
                     if (!radar) return;
                     const pollUrl = radar.dataset.pollUrl;
                     let latestId = Number(radar.dataset.initialLatest || 0);
+                    const initialCount = Number(radar.dataset.initialCount || 0);
+                    let reloading = false;
                     let soundEnabled = localStorage.getItem('riderhub_radar_sound') !== 'off';
                     const toggleBtn = radar.querySelector('[data-radar-sound-toggle]');
                     const toggleLabel = radar.querySelector('[data-radar-sound-label]');
@@ -377,9 +379,12 @@
                         } catch {}
                     };
 
+                    const isTyping = () => ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '');
+
                     const checkRadar = async () => {
+                        if (reloading || document.hidden) return;
                         try {
-                            const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' } });
+                            const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
                             if (!res.ok) return;
                             const data = await res.json();
                             if (data.latest_id && data.latest_id > latestId) {
@@ -390,11 +395,23 @@
                                     toast.classList.remove('hidden');
                                     toast.classList.add('flex');
                                 }
+                                if (!isTyping()) {
+                                    reloading = true;
+                                    window.setTimeout(() => window.location.reload(), 750);
+                                }
+                                return;
+                            }
+                            if (typeof data.count === 'number' && data.count !== initialCount && !isTyping()) {
+                                reloading = true;
+                                window.location.reload();
                             }
                         } catch {}
                     };
 
-                    setInterval(checkRadar, 8000);
+                    setInterval(checkRadar, 4000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden) checkRadar();
+                    });
                 });
             </script>
         @endif

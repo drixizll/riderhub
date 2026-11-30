@@ -330,7 +330,7 @@
 
                         <div class="flex flex-col justify-between gap-4">
                             <!-- Trip Verification PIN & QR Code -->
-                            <div class="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4">
+                            <div id="trip-verification-pin" class="scroll-mt-24 flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4">
                                 <div>
                                     <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Trip Verification PIN</p>
                                     <p class="mt-1 font-mono text-2xl font-black tracking-[0.22em] text-indigo-950">{{ $booking->tripPin() }}</p>
@@ -659,5 +659,96 @@
                 </div>
             @endif
         </section>
+
+        @if (in_array($booking->status, ['pending', 'accepted', 'picked_up'], true))
+            @if ($booking->status === 'pending')
+                <div class="flex items-center justify-center gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs font-semibold text-emerald-800">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                    </span>
+                    <span>Live matching active — this page will automatically update to your Verification PIN &amp; live map as soon as a rider accepts (no refresh needed).</span>
+                </div>
+            @endif
+
+            <div id="live-status-toast" class="fixed bottom-20 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-indigo-400/40 bg-slate-900/95 px-4 py-3 text-xs font-bold text-white shadow-2xl backdrop-blur sm:bottom-6">
+                <span class="h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400"></span>
+                <span id="live-status-toast-text">Trip status updated! Loading…</span>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const statusEndpoint = @json(route('customer.bookings.status', $booking));
+                    const initialStatus = @json($booking->status);
+                    const initialRiderId = @json($booking->rider_id);
+                    const initialPaymentStatus = @json($booking->payment?->status);
+                    let inFlight = false;
+                    let transitioning = false;
+
+                    const showTransitionAndReload = (message, hash = '') => {
+                        if (transitioning) return;
+                        transitioning = true;
+                        const toast = document.getElementById('live-status-toast');
+                        const toastText = document.getElementById('live-status-toast-text');
+                        if (toast && toastText) {
+                            toastText.textContent = message;
+                            toast.classList.remove('hidden');
+                            toast.classList.add('flex');
+                        }
+                        window.setTimeout(() => {
+                            if (hash) {
+                                const baseUrl = window.location.href.split('#')[0];
+                                window.location.replace(`${baseUrl}${hash}`);
+                                window.location.reload();
+                            } else {
+                                window.location.reload();
+                            }
+                        }, 450);
+                    };
+
+                    const pollBookingStatus = async () => {
+                        if (inFlight || transitioning || document.hidden) return;
+                        inFlight = true;
+                        try {
+                            const res = await fetch(statusEndpoint, {
+                                headers: { 'Accept': 'application/json' },
+                                cache: 'no-store',
+                            });
+                            if (!res.ok) return;
+                            const data = await res.json();
+
+                            const statusChanged = data.status && data.status !== initialStatus;
+                            const riderChanged = (data.rider_id ?? null) !== (initialRiderId ?? null);
+                            const paymentChanged = (data.payment_status ?? null) !== (initialPaymentStatus ?? null);
+
+                            if (statusChanged || riderChanged || paymentChanged) {
+                                if (initialStatus === 'pending' && data.status === 'accepted') {
+                                    showTransitionAndReload('Rider matched! Opening your Verification PIN & live tracker…', '#trip-verification-pin');
+                                } else if (data.status === 'picked_up') {
+                                    showTransitionAndReload('You have been picked up! Updating live trip tracker…');
+                                } else if (data.status === 'completed') {
+                                    showTransitionAndReload('Trip completed! Opening your receipt & rating…');
+                                } else if (data.status === 'cancelled') {
+                                    showTransitionAndReload('Booking status updated to cancelled…');
+                                } else if (paymentChanged && data.payment_status === 'paid') {
+                                    showTransitionAndReload('Payment confirmed! Updating booking status…');
+                                } else {
+                                    showTransitionAndReload('Booking updated! Refreshing view…');
+                                }
+                            }
+                        } catch {
+                            // Ignore transient network hiccups and keep polling
+                        } finally {
+                            inFlight = false;
+                        }
+                    };
+
+                    window.setInterval(pollBookingStatus, 3000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden) pollBookingStatus();
+                    });
+                });
+            </script>
+        @endif
     </div>
 </x-app-layout>

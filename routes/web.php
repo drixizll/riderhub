@@ -63,6 +63,7 @@ Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->na
     Route::post('/bookings/{bookingId}/restore', [CustomerBookingController::class, 'restore'])->name('bookings.restore');
     Route::delete('/bookings/{bookingId}/force', [CustomerBookingController::class, 'forceDelete'])->name('bookings.force-delete');
     Route::get('/bookings/{booking}/location', [CustomerBookingController::class, 'location'])->name('bookings.location');
+    Route::get('/bookings/{booking}/status', [CustomerBookingController::class, 'status'])->name('bookings.status');
     Route::post('/bookings/{booking}/rating', [BookingRatingController::class, 'store'])->name('bookings.rating');
 });
 

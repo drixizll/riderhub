@@ -361,6 +361,19 @@ class CustomerBookingController extends Controller
         ]);
     }
 
+    public function status(Booking $booking): JsonResponse
+    {
+        $this->authorize('view', $booking);
+        $booking->loadMissing('payment');
+
+        return response()->json([
+            'status' => $booking->status,
+            'rider_id' => $booking->rider_id,
+            'payment_status' => $booking->payment?->status,
+            'updated_at' => $booking->updated_at?->toIso8601String(),
+        ]);
+    }
+
     public function cancel(Request $request, Booking $booking, PayMongoCheckoutService $checkoutService): RedirectResponse
     {
         $this->authorize('cancel', $booking);

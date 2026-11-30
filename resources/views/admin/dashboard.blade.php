@@ -303,6 +303,49 @@
             </div>
             <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Browse people</a>
         </section>
+
+        <!-- Encrypted Google OAuth 2.0 Settings -->
+        @php
+            $googleConfigured = filled(config('services.google.client_id'))
+                || (\Illuminate\Support\Facades\Schema::hasTable('platform_settings') && \Illuminate\Support\Facades\DB::table('platform_settings')->where('key', 'google_client_id')->exists());
+        @endphp
+        <section x-data="{ openOauth: {{ $googleConfigured ? 'false' : 'true' }} }" class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+            <button type="button" @click="openOauth = !openOauth" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left sm:px-6">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">🔐</span>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-bold text-slate-950">Google OAuth 2.0 Sign-In</h2>
+                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold {{ $googleConfigured ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }}">
+                                {{ $googleConfigured ? '● Connected (Encrypted)' : 'Not configured' }}
+                            </span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">Credentials are encrypted at rest in the database (never exposed in GitHub).</p>
+                    </div>
+                </div>
+                <span class="text-xs font-bold text-indigo-600" x-text="openOauth ? 'Hide ▲' : 'Configure ▼'"></span>
+            </button>
+
+            <form x-show="openOauth" x-cloak method="POST" action="{{ route('admin.settings.google-oauth') }}" class="space-y-4 border-t border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="google_client_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Google Client ID</label>
+                        <input id="google_client_id" name="google_client_id" type="text" required placeholder="806444...apps.googleusercontent.com" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="google_client_secret" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Google Client Secret</label>
+                        <input id="google_client_secret" name="google_client_secret" type="password" required placeholder="GOCSPX-..." class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs text-slate-500">Redirect URI: <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-indigo-700">{{ route('auth.google.callback') }}</code></p>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:brightness-110">
+                        Save &amp; Activate Google Sign-In
+                    </button>
+                </div>
+            </form>
+        </section>
     </div>
 
     <script>

@@ -7,27 +7,56 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class GoogleAuthController extends Controller
 {
-    public function redirect(Request $request): RedirectResponse
+    /**
+     * @return array{0: string, 1: string, 2: string}
+     */
+    private function resolveGoogleCredentials(): array
     {
         $clientId = trim((string) config('services.google.client_id', ''));
         $clientSecret = trim((string) config('services.google.client_secret', ''));
+        $redirectUri = trim((string) config('services.google.redirect', '')) ?: route('auth.google.callback');
+
+        if (($clientId === '' || $clientSecret === '') && Schema::hasTable('platform_settings')) {
+            try {
+                $rows = DB::table('platform_settings')
+                    ->whereIn('key', ['google_client_id', 'google_client_secret'])
+                    ->pluck('value', 'key');
+
+                if ($clientId === '' && ! empty($rows['google_client_id'])) {
+                    $clientId = trim(Crypt::decryptString((string) $rows['google_client_id']));
+                }
+                if ($clientSecret === '' && ! empty($rows['google_client_secret'])) {
+                    $clientSecret = trim(Crypt::decryptString((string) $rows['google_client_secret']));
+                }
+            } catch (\Throwable) {
+                // Ignore decryption errors cleanly
+            }
+        }
+
+        return [$clientId, $clientSecret, $redirectUri];
+    }
+
+    public function redirect(Request $request): RedirectResponse
+    {
+        [$clientId, $clientSecret, $redirectUri] = $this->resolveGoogleCredentials();
 
         if ($clientId === '' || $clientSecret === '') {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your server environment variables.',
+                'email' => 'Google Sign-In is not configured yet. Log in as Admin and save your Google Client ID & Secret in Admin Dashboard → Google OAuth Settings.',
             ]);
         }
 
         $state = Str::random(40);
         $request->session()->put('google_oauth_state', $state);
-
-        $redirectUri = trim((string) config('services.google.redirect', '')) ?: route('auth.google.callback');
 
         $query = http_build_query([
             'client_id' => $clientId,
@@ -54,9 +83,7 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        $clientId = trim((string) config('services.google.client_id', ''));
-        $clientSecret = trim((string) config('services.google.client_secret', ''));
-        $redirectUri = trim((string) config('services.google.redirect', '')) ?: route('auth.google.callback');
+        [$clientId, $clientSecret, $redirectUri] = $this->resolveGoogleCredentials();
 
         try {
             $tokenResponse = Http::asForm()->timeout(15)->post('https://oauth2.googleapis.com/token', [

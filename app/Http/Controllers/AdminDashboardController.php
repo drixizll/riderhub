@@ -339,4 +339,40 @@ class AdminDashboardController extends Controller
         return redirect()->route('admin.users.index')
             ->with('success', "Account for {$name} has been deleted.");
     }
+
+    public function saveGoogleOAuth(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $validated = $request->validate([
+            'google_client_id' => ['required', 'string', 'max:255'],
+            'google_client_secret' => ['required', 'string', 'max:255'],
+        ]);
+
+        if (! \Illuminate\Support\Facades\Schema::hasTable('platform_settings')) {
+            \Illuminate\Support\Facades\Schema::create('platform_settings', function (\Illuminate\Database\Schema\Blueprint $table): void {
+                $table->string('key', 80)->primary();
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        $now = now();
+        \Illuminate\Support\Facades\DB::table('platform_settings')->updateOrInsert(
+            ['key' => 'google_client_id'],
+            ['value' => \Illuminate\Support\Facades\Crypt::encryptString(trim($validated['google_client_id'])), 'updated_at' => $now, 'created_at' => $now],
+        );
+        \Illuminate\Support\Facades\DB::table('platform_settings')->updateOrInsert(
+            ['key' => 'google_client_secret'],
+            ['value' => \Illuminate\Support\Facades\Crypt::encryptString(trim($validated['google_client_secret'])), 'updated_at' => $now, 'created_at' => $now],
+        );
+
+        AdminActivityLog::record(
+            $request->user()->id,
+            'UPDATE_OAUTH',
+            'Updated encrypted Google OAuth 2.0 Sign-In credentials.',
+            $request->ip(),
+        );
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Google Sign-In credentials saved & encrypted! Continue with Google is now live.');
+    }
 }

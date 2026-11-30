@@ -129,8 +129,37 @@
                             <span class="mt-1 h-3 w-3 shrink-0 rounded-sm bg-amber-400"></span>
                             <div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Drop-off</p><p class="mt-1 font-semibold text-slate-900">{{ $activeBooking->dropoff_address }}</p></div>
                         </div>
-                        <div class="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                            Customer contact: <span class="font-semibold text-slate-900">{{ $activeBooking->customer->phone ?: $activeBooking->customer->email }}</span>
+                        <div class="space-y-2.5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span>Customer: <span class="font-semibold text-slate-900">{{ $activeBooking->customer->phone ?: $activeBooking->customer->email }}</span></span>
+                                @if ($activeBooking->customer->phone)
+                                    @php $cleanCustTel = preg_replace('/[^0-9+]/', '', $activeBooking->customer->phone); @endphp
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="tel:{{ $cleanCustTel }}" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95">
+                                            📞 Call Customer
+                                        </a>
+                                        <a href="sms:{{ $cleanCustTel }}" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100">
+                                            💬 SMS
+                                        </a>
+                                    </div>
+                                @endif
+                            </div>
+                            @if ($activeBooking->type === 'delivery' && ($activeBooking->recipient_name || $activeBooking->recipient_phone))
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
+                                    <span>📦 Recipient: <span class="font-semibold text-slate-900">{{ $activeBooking->recipient_name ?: 'Parcel Receiver' }}</span>@if ($activeBooking->recipient_phone) <span class="text-xs text-slate-500">({{ $activeBooking->recipient_phone }})</span>@endif</span>
+                                    @if ($activeBooking->recipient_phone)
+                                        @php $cleanRecTel = preg_replace('/[^0-9+]/', '', $activeBooking->recipient_phone); @endphp
+                                        <div class="flex items-center gap-1.5">
+                                            <a href="tel:{{ $cleanRecTel }}" class="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-xs transition hover:bg-amber-400 active:scale-95">
+                                                📞 Call Recipient
+                                            </a>
+                                            <a href="sms:{{ $cleanRecTel }}" class="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100">
+                                                💬 SMS
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                         @php
                             $targetLat = $activeBooking->status === 'accepted' ? $activeBooking->pickup_lat : $activeBooking->dropoff_lat;

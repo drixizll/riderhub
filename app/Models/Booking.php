@@ -24,6 +24,8 @@ class Booking extends Model
         'dropoff_lat',
         'dropoff_lng',
         'item_description',
+        'recipient_name',
+        'recipient_phone',
         'fare',
         'promo_code',
         'discount_amount',

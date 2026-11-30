@@ -259,10 +259,25 @@
                                 </select>
                                 <p class="mt-2 text-xs leading-5 text-slate-500">Pay securely on PayMongo with GCash, Maya (formerly PayMaya), or Visa/Mastercard credit, debit, and prepaid cards. Your rider request is sent after payment is confirmed.</p>
                             </div>
-                            <div id="delivery-fields" class="{{ old('type') === 'delivery' ? '' : 'hidden' }}">
-                                <label for="item_description" class="block text-sm font-semibold text-slate-700">Package description</label>
-                                <textarea id="item_description" name="item_description" rows="3" maxlength="255" class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="What are you sending?">{{ old('item_description') }}</textarea>
-                                <x-input-error :messages="$errors->get('item_description')" class="mt-2" />
+                            <div id="delivery-fields" class="{{ old('type') === 'delivery' ? '' : 'hidden' }} space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4">
+                                <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800">📦 Parcel &amp; Recipient Details</p>
+                                <div>
+                                    <label for="item_description" class="block text-sm font-semibold text-slate-700">Package description</label>
+                                    <textarea id="item_description" name="item_description" rows="2" maxlength="255" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="What are you sending? (e.g. Food, Documents, Box)">{{ old('item_description') }}</textarea>
+                                    <x-input-error :messages="$errors->get('item_description')" class="mt-1.5" />
+                                </div>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label for="recipient_name" class="block text-xs font-bold text-slate-700">Recipient Name</label>
+                                        <input id="recipient_name" name="recipient_name" type="text" value="{{ old('recipient_name') }}" maxlength="100" placeholder="e.g. Maria Santos" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none">
+                                        <x-input-error :messages="$errors->get('recipient_name')" class="mt-1" />
+                                    </div>
+                                    <div>
+                                        <label for="recipient_phone" class="block text-xs font-bold text-slate-700">Recipient Contact Number</label>
+                                        <input id="recipient_phone" name="recipient_phone" type="tel" value="{{ old('recipient_phone') }}" maxlength="25" placeholder="09XX XXX XXXX" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none">
+                                        <x-input-error :messages="$errors->get('recipient_phone')" class="mt-1" />
+                                    </div>
+                                </div>
                             </div>
                             <div x-data="{ mode: '{{ old('scheduled_at') ? 'later' : 'now' }}' }">
                                 <label class="block text-sm font-semibold text-slate-700">When do you need it?</label>

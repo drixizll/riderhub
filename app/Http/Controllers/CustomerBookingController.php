@@ -166,6 +166,8 @@ class CustomerBookingController extends Controller
                 'dropoff_lat' => (float) $validated['dropoff_lat'],
                 'dropoff_lng' => (float) $validated['dropoff_lng'],
                 'item_description' => $validated['item_description'] ?? null,
+                'recipient_name' => $validated['type'] === 'delivery' ? (trim((string) ($validated['recipient_name'] ?? '')) ?: null) : null,
+                'recipient_phone' => $validated['type'] === 'delivery' ? (trim((string) ($validated['recipient_phone'] ?? '')) ?: null) : null,
                 'fare' => $finalFare,
                 'promo_code' => $appliedPromo,
                 'discount_amount' => $discountAmount,

@@ -99,10 +99,20 @@
                             <div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Drop-off</p><p class="mt-1 font-semibold text-slate-900">{{ $booking->dropoff_address }}</p></div>
                         </div>
                     </div>
-                    @if ($booking->item_description)
-                        <div class="mt-6 rounded-xl bg-amber-50 p-4">
-                            <p class="text-xs font-bold uppercase tracking-wider text-amber-800">Package details</p>
-                            <p class="mt-1 text-sm leading-6 text-amber-950">{{ $booking->item_description }}</p>
+                    @if ($booking->item_description || $booking->recipient_name || $booking->recipient_phone)
+                        <div class="mt-6 rounded-xl bg-amber-50 p-4 space-y-1.5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-amber-800">📦 Package &amp; Recipient Details</p>
+                            @if ($booking->item_description)
+                                <p class="text-sm leading-6 text-amber-950">{{ $booking->item_description }}</p>
+                            @endif
+                            @if ($booking->recipient_name || $booking->recipient_phone)
+                                <p class="text-xs font-semibold text-amber-900">
+                                    Recipient: <span class="font-bold">{{ $booking->recipient_name ?: 'Receiver' }}</span>
+                                    @if ($booking->recipient_phone)
+                                        · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $booking->recipient_phone) }}" class="underline hover:text-amber-700">📞 {{ $booking->recipient_phone }}</a>
+                                    @endif
+                                </p>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -132,6 +142,16 @@
                                 {{ $booking->rider?->name ?? 'Finding a rider' }}
                                 @if ($booking->rider && ($booking->rider->rider_status ?? 'verified') === 'verified')
                                     <span class="ml-1 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">✓ Verified</span>
+                                @endif
+                                @if ($booking->rider?->phone && in_array($booking->status, ['accepted', 'picked_up'], true))
+                                    <div class="mt-1.5 flex justify-end gap-1.5">
+                                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $booking->rider->phone) }}" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition hover:bg-emerald-700">
+                                            📞 Call Rider
+                                        </a>
+                                        <a href="sms:{{ preg_replace('/[^0-9+]/', '', $booking->rider->phone) }}" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
+                                            💬 SMS
+                                        </a>
+                                    </div>
                                 @endif
                             </dd>
                         </div>

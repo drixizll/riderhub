@@ -184,14 +184,15 @@ class CustomerBookingController extends Controller
         });
 
         $booking->customer?->notify(new \App\Notifications\RiderHubNotification(
-            $booking->payment_method === 'online' ? 'Booking created — Complete online payment' : 'Booking confirmed',
+            $booking->payment_method === 'online' ? 'Booking created — Complete online payment' : 'Booking confirmed (Cash / COD)',
             sprintf(
-                'Your %s (#%d) from %s to %s (₱%s) has been created.%s',
+                'Your %s (#%d) from %s to %s (₱%s) is booked! Your 4-digit Trip Verification PIN is %s.%s',
                 $booking->type,
                 $booking->id,
                 $booking->pickup_address,
                 $booking->dropoff_address,
                 number_format((float) $booking->fare, 2),
+                $booking->tripPin(),
                 $booking->payment_method === 'online'
                     ? ' Complete your PayMongo checkout so nearby riders can accept your trip.'
                     : ' Nearby RiderHub riders have been notified!',

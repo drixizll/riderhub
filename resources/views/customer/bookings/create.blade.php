@@ -16,6 +16,31 @@
             Select your service and mark pickup and drop-off points on the map. You can drag either pin to fine-tune the location.
         </div>
 
+        <!-- Dismissible Service Area Limitation Toast / Banner -->
+        <div
+            x-data="{ show: false, message: '' }"
+            @riderhub-area-limit.window="message = $event.detail.message; show = true; clearTimeout($el._t); $el._t = setTimeout(() => show = false, 6500);"
+            x-show="show"
+            x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 -translate-y-2"
+            role="alert"
+            class="flex items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-950 shadow-md"
+        >
+            <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 text-base">📍</span>
+                <div>
+                    <p class="font-extrabold text-amber-950">Service Area Notice · Misamis Oriental Only</p>
+                    <p class="mt-0.5 text-xs leading-5 text-amber-900" x-text="message"></p>
+                </div>
+            </div>
+            <button type="button" @click="show = false" class="rounded-lg p-1 text-amber-700 hover:bg-amber-100" aria-label="Dismiss notice">✕</button>
+        </div>
+
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 <p class="font-bold">Please check the booking details:</p>
@@ -27,10 +52,11 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('customer.bookings.store') }}" class="space-y-6" id="booking-form">
+        <form method="POST" action="{{ route('customer.bookings.store') }}" class="space-y-6 pb-20 lg:pb-6" id="booking-form">
             @csrf
 
             <section class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                <div class="space-y-5">
                 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -67,6 +93,119 @@
                             Use my current location
                         </button>
                     </div>
+                </div>
+
+                <!-- Pickup & Drop-off Point Inputs directly below the Map (with touch-scrollable MisOr suggestions) -->
+                @php
+                    $misOrOptions = [
+                        ['name' => 'Poblacion, Tagoloan, Misamis Oriental', 'lat' => 8.5378, 'lng' => 124.7536],
+                        ['name' => 'Baluarte, Tagoloan, Misamis Oriental', 'lat' => 8.5450, 'lng' => 124.7640],
+                        ['name' => 'Casinglot, Tagoloan, Misamis Oriental', 'lat' => 8.5267, 'lng' => 124.7574],
+                        ['name' => 'Sta. Ana, Tagoloan, Misamis Oriental', 'lat' => 8.5553, 'lng' => 124.7706],
+                        ['name' => 'Natumolan, Tagoloan, Misamis Oriental', 'lat' => 8.5515, 'lng' => 124.7615],
+                        ['name' => 'Phividec Industrial Estate, Tagoloan, Misamis Oriental', 'lat' => 8.5620, 'lng' => 124.7750],
+                        ['name' => 'Tagoloan Community College, Tagoloan, Misamis Oriental', 'lat' => 8.5389, 'lng' => 124.7568],
+                        ['name' => 'Cagayan de Oro City, Misamis Oriental', 'lat' => 8.4810, 'lng' => 124.6498],
+                        ['name' => 'Limketkai Center, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4806, 'lng' => 124.6562],
+                        ['name' => 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4856, 'lng' => 124.6565],
+                        ['name' => 'Villanueva, Misamis Oriental', 'lat' => 8.5844, 'lng' => 124.7775],
+                        ['name' => 'Jasaan, Misamis Oriental', 'lat' => 8.6544, 'lng' => 124.7535],
+                        ['name' => 'Opol, Misamis Oriental', 'lat' => 8.5194, 'lng' => 124.5720],
+                        ['name' => 'El Salvador City, Misamis Oriental', 'lat' => 8.5633, 'lng' => 124.5228],
+                        ['name' => 'Claveria, Misamis Oriental', 'lat' => 8.6100, 'lng' => 124.8944],
+                        ['name' => 'Balingasag, Misamis Oriental', 'lat' => 8.7436, 'lng' => 124.7764],
+                        ['name' => 'Initao, Misamis Oriental', 'lat' => 8.4972, 'lng' => 124.3075],
+                        ['name' => 'Laguindingan Airport, Misamis Oriental', 'lat' => 8.6122, 'lng' => 124.4565],
+                        ['name' => 'Gingoog City, Misamis Oriental', 'lat' => 8.8211, 'lng' => 125.1003],
+                    ];
+                @endphp
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <article
+                        x-data="{
+                            open: false,
+                            query: @js(old('pickup_address', '')),
+                            places: @js($misOrOptions),
+                            get filtered() {
+                                const q = (this.query || '').trim().toLowerCase();
+                                return q ? this.places.filter(p => p.name.toLowerCase().includes(q)) : this.places;
+                            },
+                            pick(p) {
+                                this.query = p.name;
+                                this.open = false;
+                                window.dispatchEvent(new CustomEvent('riderhub-set-point', { detail: { name: 'pickup', lat: p.lat, lng: p.lng, address: p.name } }));
+                            }
+                        }"
+                        @click.outside="open = false"
+                        class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-50 text-sm font-extrabold text-indigo-700">1</span>
+                            <div><h2 class="font-bold text-slate-950">Pickup point</h2><p class="text-xs text-slate-500">Where should the rider meet you?</p></div>
+                        </div>
+                        <label for="pickup_address" class="mt-4 block text-sm font-semibold text-slate-700">Pickup address</label>
+                        <div class="relative mt-2 flex gap-2">
+                            <input type="text" id="pickup_address" name="pickup_address" x-model="query" @focus="open = true" @input="open = true" autocomplete="off" required maxlength="255" placeholder="e.g. Poblacion, Baluarte, Casinglot, Tagoloan"
+                                   class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <button type="button" data-geocode="pickup" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
+
+                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-56 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-indigo-200 bg-white p-1 shadow-xl">
+                                <template x-for="p in filtered" :key="p.name">
+                                    <button type="button" @mousedown.prevent="pick(p)" @click="pick(p)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">
+                                        <span class="text-indigo-500">📍</span>
+                                        <span class="truncate" x-text="p.name"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                        <x-input-error :messages="$errors->get('pickup_address')" class="mt-2" />
+                        <input type="hidden" id="pickup_lat" name="pickup_lat" value="{{ old('pickup_lat', $mapConfig['default_pickup']['lat'] ?? 8.5378) }}">
+                        <input type="hidden" id="pickup_lng" name="pickup_lng" value="{{ old('pickup_lng', $mapConfig['default_pickup']['lng'] ?? 124.7536) }}">
+                        <p data-coordinates="pickup" class="mt-3 text-xs text-slate-400"></p>
+                    </article>
+
+                    <article
+                        x-data="{
+                            open: false,
+                            query: @js(old('dropoff_address', '')),
+                            places: @js($misOrOptions),
+                            get filtered() {
+                                const q = (this.query || '').trim().toLowerCase();
+                                return q ? this.places.filter(p => p.name.toLowerCase().includes(q)) : this.places;
+                            },
+                            pick(p) {
+                                this.query = p.name;
+                                this.open = false;
+                                window.dispatchEvent(new CustomEvent('riderhub-set-point', { detail: { name: 'dropoff', lat: p.lat, lng: p.lng, address: p.name } }));
+                            }
+                        }"
+                        @click.outside="open = false"
+                        class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-sm font-extrabold text-amber-700">2</span>
+                            <div><h2 class="font-bold text-slate-950">Drop-off point</h2><p class="text-xs text-slate-500">Where are you headed?</p></div>
+                        </div>
+                        <label for="dropoff_address" class="mt-4 block text-sm font-semibold text-slate-700">Drop-off address</label>
+                        <div class="relative mt-2 flex gap-2">
+                            <input type="text" id="dropoff_address" name="dropoff_address" x-model="query" @focus="open = true" @input="open = true" autocomplete="off" required maxlength="255" placeholder="e.g. Sta. Ana, Natumolan, Phividec, Tagoloan"
+                                   class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <button type="button" data-geocode="dropoff" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
+
+                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-56 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-amber-200 bg-white p-1 shadow-xl">
+                                <template x-for="p in filtered" :key="p.name">
+                                    <button type="button" @mousedown.prevent="pick(p)" @click="pick(p)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-amber-50 hover:text-amber-700">
+                                        <span class="text-amber-500">🏁</span>
+                                        <span class="truncate" x-text="p.name"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                        <x-input-error :messages="$errors->get('dropoff_address')" class="mt-2" />
+                        <input type="hidden" id="dropoff_lat" name="dropoff_lat" value="{{ old('dropoff_lat', $mapConfig['default_dropoff']['lat'] ?? 8.5515) }}">
+                        <input type="hidden" id="dropoff_lng" name="dropoff_lng" value="{{ old('dropoff_lng', $mapConfig['default_dropoff']['lng'] ?? 124.7615) }}">
+                        <p data-coordinates="dropoff" class="mt-3 text-xs text-slate-400"></p>
+                    </article>
+                </div>
                 </div>
 
                 <div class="space-y-5">
@@ -198,42 +337,6 @@
                         </button>
                     </template>
                 </div>
-            </section>
-
-            <section class="grid gap-5 lg:grid-cols-2">
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-50 text-sm font-extrabold text-indigo-700">1</span>
-                        <div><h2 class="font-bold text-slate-950">Pickup point</h2><p class="text-xs text-slate-500">Where should the rider meet you?</p></div>
-                    </div>
-                    <label for="pickup_address" class="mt-5 block text-sm font-semibold text-slate-700">Pickup address</label>
-                    <div class="mt-2 flex gap-2">
-                        <input type="text" id="pickup_address" name="pickup_address" list="tagoloan-places" value="{{ old('pickup_address') }}" required maxlength="255" placeholder="e.g. Poblacion, Baluarte, Casinglot, Tagoloan"
-                               class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                        <button type="button" data-geocode="pickup" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
-                    </div>
-                    <x-input-error :messages="$errors->get('pickup_address')" class="mt-2" />
-                    <input type="hidden" id="pickup_lat" name="pickup_lat" value="{{ old('pickup_lat', $mapConfig['default_pickup']['lat'] ?? 8.5378) }}">
-                    <input type="hidden" id="pickup_lng" name="pickup_lng" value="{{ old('pickup_lng', $mapConfig['default_pickup']['lng'] ?? 124.7536) }}">
-                    <p data-coordinates="pickup" class="mt-3 text-xs text-slate-400"></p>
-                </article>
-
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-sm font-extrabold text-amber-700">2</span>
-                        <div><h2 class="font-bold text-slate-950">Drop-off point</h2><p class="text-xs text-slate-500">Where are you headed?</p></div>
-                    </div>
-                    <label for="dropoff_address" class="mt-5 block text-sm font-semibold text-slate-700">Drop-off address</label>
-                    <div class="mt-2 flex gap-2">
-                        <input type="text" id="dropoff_address" name="dropoff_address" list="tagoloan-places" value="{{ old('dropoff_address') }}" required maxlength="255" placeholder="e.g. Sta. Ana, Natumolan, Phividec, Tagoloan"
-                               class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                        <button type="button" data-geocode="dropoff" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
-                    </div>
-                    <x-input-error :messages="$errors->get('dropoff_address')" class="mt-2" />
-                    <input type="hidden" id="dropoff_lat" name="dropoff_lat" value="{{ old('dropoff_lat', $mapConfig['default_dropoff']['lat'] ?? 8.5515) }}">
-                    <input type="hidden" id="dropoff_lng" name="dropoff_lng" value="{{ old('dropoff_lng', $mapConfig['default_dropoff']['lng'] ?? 124.7615) }}">
-                    <p data-coordinates="dropoff" class="mt-3 text-xs text-slate-400"></p>
-                </article>
             </section>
 
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -504,6 +607,17 @@
                     return;
                 }
 
+                // Detect known outside-Misamis-Oriental cities immediately and show clear limitation notice
+                const outsidePattern = /\b(davao|manila|cebu|makati|quezon city|iligan|butuan|surigao|zamboanga|bukidnon|malaybalay|valencia|bohol|iloilo|bacolod|baguio|palawan|gensan|general santos|cotabato|marawi|dipolog|pagadian|ozamiz|camiguin)\b/i;
+                if (outsidePattern.test(address)) {
+                    window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                        detail: {
+                            message: `"${address}" is outside RiderHub's service coverage. RiderHub currently operates within Tagoloan & Misamis Oriental only (e.g., Tagoloan, Cagayan de Oro, Villanueva, Jasaan, Opol, El Salvador, Balingasag, Gingoog).`,
+                        },
+                    }));
+                    return;
+                }
+
                 const button = document.querySelector(`[data-geocode="${name}"]`);
                 if (button) {
                     button.disabled = true;
@@ -524,11 +638,11 @@
                     if (!response.ok) throw new Error('Address search is unavailable.');
                     const results = await response.json();
                     if (!results.length) {
-                        if (!silent) {
-                            point.address.setCustomValidity(`No location found in ${mapCfg.region_name}. Try a barangay name or tap directly on the map.`);
-                            point.address.reportValidity();
-                            point.address.setCustomValidity('');
-                        }
+                        window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                            detail: {
+                                message: `No location found for "${address}" inside ${mapCfg.region_name}. RiderHub only serves Tagoloan & Misamis Oriental — please pick a local barangay or tap directly on the map.`,
+                            },
+                        }));
                         return;
                     }
                     setPoint(name, Number(results[0].lat), Number(results[0].lon));

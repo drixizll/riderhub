@@ -12,14 +12,14 @@
 
         <x-auth-session-status class="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" :status="session('status')" />
 
-        <form method="POST" action="{{ route('register') }}" class="auth-form-stagger space-y-4">
+        <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" x-data="{ role: '{{ old('role', 'customer') }}' }" class="auth-form-stagger space-y-4">
             @csrf
 
             <fieldset>
                 <legend class="block text-sm font-semibold text-slate-700">I want to join RiderHub as a</legend>
                 <div class="mt-2 grid gap-3 sm:grid-cols-2">
                     <label class="role-choice relative cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50">
-                        <input class="peer sr-only" type="radio" name="role" value="customer" @checked(old('role', 'customer') === 'customer') required>
+                        <input class="peer sr-only" type="radio" name="role" value="customer" x-model="role" @checked(old('role', 'customer') === 'customer') required>
                         <span class="flex items-center gap-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 17h2m10 0h2M7 17l2-6h6l2 6m-8-6 1-3h4l1 3M5 17a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0" /></svg>
@@ -29,7 +29,7 @@
                         <span class="role-choice-check absolute right-3 top-3 h-4 w-4 rounded-full border border-slate-300 transition"></span>
                     </label>
                     <label class="role-choice relative cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50">
-                        <input class="peer sr-only" type="radio" name="role" value="rider" @checked(old('role') === 'rider') required>
+                        <input class="peer sr-only" type="radio" name="role" value="rider" x-model="role" @checked(old('role') === 'rider') required>
                         <span class="flex items-center gap-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 15h16l-1.5-5h-13L4 15Zm2 0v3m12-3v3M8 10l1-3h6l1 3M7 18h.01M17 18h.01" /></svg>
@@ -41,6 +41,32 @@
                 </div>
                 <x-input-error :messages="$errors->get('role')" class="mt-2" />
             </fieldset>
+
+            <!-- Rider KYC & Vehicle Verification Fields (shown when Rider is selected) -->
+            <div x-show="role === 'rider'" x-cloak class="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🏍️ Rider KYC &amp; Vehicle Verification</p>
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Admin approval required</span>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="vehicle_model" class="block text-xs font-bold text-slate-700">Motorcycle / Vehicle Model</label>
+                        <input id="vehicle_model" name="vehicle_model" type="text" value="{{ old('vehicle_model') }}" :required="role === 'rider'" maxlength="80" placeholder="e.g. Honda Click 125i" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none">
+                        <x-input-error :messages="$errors->get('vehicle_model')" class="mt-1" />
+                    </div>
+                    <div>
+                        <label for="plate_number" class="block text-xs font-bold text-slate-700">Plate Number</label>
+                        <input id="plate_number" name="plate_number" type="text" value="{{ old('plate_number') }}" :required="role === 'rider'" maxlength="30" placeholder="e.g. 1234-AB" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm uppercase text-slate-900 focus:border-emerald-500 focus:outline-none">
+                        <x-input-error :messages="$errors->get('plate_number')" class="mt-1" />
+                    </div>
+                </div>
+                <div>
+                    <label for="license_photo" class="block text-xs font-bold text-slate-700">Driver's License / Valid ID Photo</label>
+                    <input id="license_photo" name="license_photo" type="file" accept="image/jpeg,image/png,image/webp" :required="role === 'rider'" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-700">
+                    <p class="mt-1 text-[11px] text-emerald-800/80">Your account will be reviewed by a RiderHub Admin before you can accept bookings.</p>
+                    <x-input-error :messages="$errors->get('license_photo')" class="mt-1" />
+                </div>
+            </div>
 
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700">{{ __('Full name') }}</label>

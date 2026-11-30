@@ -107,35 +107,51 @@
                                 </span>
                             </div>
 
-                            <!-- Live Animated Route Radar Display -->
+                            <!-- Live Animated Route Radar Display (100% SVG-locked alignment on all screens) -->
                             <div class="relative mt-5 h-56 overflow-hidden rounded-2xl border border-indigo-200/60 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 shadow-inner">
                                 <div class="hero-map-grid absolute inset-0 opacity-45" aria-hidden="true"></div>
-                                <svg class="absolute inset-0 h-full w-full" viewBox="0 0 420 224" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                                    <path d="M 36 184 C 96 176, 108 112, 168 118 C 228 124, 224 58, 286 72 C 330 82, 336 42, 376 34" stroke="rgba(167,139,250,0.28)" stroke-width="18" stroke-linecap="round" />
-                                    <path d="M 36 184 C 96 176, 108 112, 168 118 C 228 124, 224 58, 286 72 C 330 82, 336 42, 376 34" stroke="#a78bfa" stroke-width="3.5" stroke-dasharray="8 8" stroke-linecap="round" class="route-dash-animated" />
+                                <svg class="absolute inset-0 h-full w-full" viewBox="0 0 420 224" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <defs>
+                                        <path id="hero-route-curve" d="M 44 176 C 102 168, 114 114, 174 120 C 234 126, 232 64, 290 76 C 332 85, 340 50, 374 44" />
+                                        <linearGradient id="hero-rider-grad" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#a78bfa" />
+                                            <stop offset="100%" stop-color="#d946ef" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Route glow & animated dashed road -->
+                                    <use href="#hero-route-curve" stroke="rgba(167,139,250,0.28)" stroke-width="18" stroke-linecap="round" />
+                                    <use href="#hero-route-curve" stroke="#a78bfa" stroke-width="3.5" stroke-dasharray="8 8" stroke-linecap="round" class="route-dash-animated" />
+
+                                    <!-- Pickup Pin (locked at path start 44,176) -->
+                                    <g transform="translate(44, 176)">
+                                        <circle r="13" fill="#4f46e5" stroke="#ffffff" stroke-width="2.5" />
+                                        <circle r="4" fill="#ffffff" />
+                                        <rect x="20" y="-11" width="52" height="22" rx="6" fill="rgba(15,23,42,0.85)" />
+                                        <text x="46" y="4" text-anchor="middle" fill="#e0e7ff" font-size="10.5" font-weight="700" font-family="Figtree, system-ui, sans-serif">Pickup</text>
+                                    </g>
+
+                                    <!-- Drop-off Pin (locked at path end 374,44) -->
+                                    <g transform="translate(374, 44)">
+                                        <circle r="13" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+                                        <circle r="4" fill="#0f172a" />
+                                        <rect x="-78" y="-11" width="58" height="22" rx="6" fill="rgba(15,23,42,0.85)" />
+                                        <text x="-49" y="4" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700" font-family="Figtree, system-ui, sans-serif">Drop-off</text>
+                                    </g>
+
+                                    <!-- Moving Rider Marker locked 100% on #hero-route-curve -->
+                                    <g>
+                                        <circle r="22" fill="rgba(167,139,250,0.28)">
+                                            <animate attributeName="r" values="14;26;14" dur="2.2s" repeatCount="indefinite" />
+                                            <animate attributeName="opacity" values="0.65;0.05;0.65" dur="2.2s" repeatCount="indefinite" />
+                                        </circle>
+                                        <circle r="14" fill="url(#hero-rider-grad)" stroke="#ffffff" stroke-width="2.2" />
+                                        <path d="M -6 3 H -3 M 3 3 H 6 M -4 3 L -2 -3 H 2 L 4 3 M -2 -3 L -1 -6 H 1 L 2 -3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                        <animateMotion dur="6.5s" repeatCount="indefinite" keyTimes="0;0.5;1" keyPoints="0;1;0" calcMode="spline" keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95">
+                                            <mpath href="#hero-route-curve" />
+                                        </animateMotion>
+                                    </g>
                                 </svg>
-
-                                <!-- Animated moving rider pulse along the route -->
-                                <div class="hero-rider-orbit absolute left-0 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-white shadow-lg shadow-violet-500/60 ring-2 ring-white">
-                                    <span class="hero-radar-ring absolute -inset-2 rounded-full bg-violet-400/50"></span>
-                                    <svg class="relative h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17h2m10 0h2M7 17l2-6h6l2 6m-8-6 1-3h4l1 3" /></svg>
-                                </div>
-
-                                <!-- Pickup Pin -->
-                                <div class="absolute left-[6%] top-[73%] flex items-center gap-1.5">
-                                    <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-white shadow-lg">
-                                        <span class="h-2 w-2 rounded-full bg-white"></span>
-                                    </span>
-                                    <span class="rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-indigo-100 backdrop-blur-sm">Pickup</span>
-                                </div>
-
-                                <!-- Drop-off Pin -->
-                                <div class="absolute right-[4%] top-[8%] flex items-center gap-1.5">
-                                    <span class="rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-amber-200 backdrop-blur-sm">Drop-off</span>
-                                    <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-amber-400 text-slate-950 shadow-lg">
-                                        <span class="h-2 w-2 rounded-full bg-slate-950"></span>
-                                    </span>
-                                </div>
 
                                 <!-- Floating Telemetry Pills -->
                                 <div class="hero-float-card absolute left-3 top-3 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-slate-900/75 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">

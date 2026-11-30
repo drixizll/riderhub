@@ -47,13 +47,29 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $changedFields = [];
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+            $changedFields[] = 'email address';
+        }
+        if ($user->isDirty('phone')) {
+            $changedFields[] = 'phone number';
         }
 
-        $request->user()->save();
+        $user->save();
+
+        if ($changedFields !== []) {
+            $when = now()->timezone('Asia/Manila')->format('M j, Y · g:i A');
+            $user->notify(new \App\Notifications\RiderHubNotification(
+                'Account security details updated',
+                'Your RiderHub '.implode(' and ', $changedFields)." was updated on {$when} PHT. If you did not make this change, please review your account immediately.",
+                route('profile.edit', absolute: false),
+                'security',
+            ));
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

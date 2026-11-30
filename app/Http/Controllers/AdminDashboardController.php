@@ -299,7 +299,26 @@ class AdminDashboardController extends Controller
             unset($validated['rider_status']);
         }
 
+        $previousRiderStatus = $user->rider_status;
         $user->update($validated);
+
+        if ($user->role === 'rider' && isset($validated['rider_status']) && $validated['rider_status'] !== $previousRiderStatus) {
+            if ($validated['rider_status'] === 'verified') {
+                $user->notify(new \App\Notifications\RiderHubNotification(
+                    'Rider KYC Verified',
+                    'Congratulations! Your RiderHub partner account and license have been verified by an admin. You can now switch to Online mode and accept bookings.',
+                    route('rider.dashboard', absolute: false),
+                    'security',
+                ));
+            } elseif ($validated['rider_status'] === 'suspended') {
+                $user->notify(new \App\Notifications\RiderHubNotification(
+                    'Rider Account Suspended',
+                    'Your RiderHub partner account has been temporarily suspended by an administrator. Please contact RiderHub support for assistance.',
+                    route('profile.edit', absolute: false),
+                    'security',
+                ));
+            }
+        }
 
         AdminActivityLog::record(
             $request->user()->id,

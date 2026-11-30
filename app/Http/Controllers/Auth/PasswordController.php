@@ -24,6 +24,14 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        $when = now()->timezone('Asia/Manila')->format('M j, Y · g:i A');
+        $request->user()->notify(new \App\Notifications\RiderHubNotification(
+            'Password updated',
+            "Your RiderHub account password was changed on {$when} PHT. If you did not make this change, please reset your password immediately.",
+            route('profile.edit', absolute: false),
+            'security',
+        ));
+
         return back()->with('status', 'password-updated');
     }
 }

@@ -120,6 +120,11 @@ HTML;
             'new rider',
             'cancelled',
             'assigned',
+            'password',
+            'security',
+            'kyc',
+            'verified',
+            'suspended',
         ]);
     }
 }

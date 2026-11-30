@@ -525,8 +525,8 @@
                 navLayers['Street Map'].addTo(navMap);
                 L.control.layers(navLayers, null, { position: 'topright' }).addTo(navMap);
 
-                L.marker(pickupPoint).addTo(navMap).bindPopup('Pickup');
-                L.marker(dropoffPoint).addTo(navMap).bindPopup('Drop-off');
+                L.marker(pickupPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#6366f1', 'P') } : {}).addTo(navMap).bindPopup('Pickup');
+                L.marker(dropoffPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#f59e0b', 'D') } : {}).addTo(navMap).bindPopup('Drop-off');
 
                 const riderIcon = L.divIcon({
                     className: '',

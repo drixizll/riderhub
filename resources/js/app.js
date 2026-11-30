@@ -9,6 +9,17 @@ window.Alpine = Alpine;
 window.L = L;
 window.Chart = Chart;
 
+// Inline SVG Leaflet teardrop pin icon (100% immune to broken PNG paths on Web, Android APK & iOS)
+window.riderHubPinIcon = (color = '#6366f1', badge = '') => L.divIcon({
+    className: 'riderhub-svg-pin',
+    html: `<div style="position:relative;width:32px;height:40px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 6px rgba(15,23,42,0.45));"><svg width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 1.5C8.544 1.5 2.5 7.544 2.5 15c0 9.75 13.5 23.25 13.5 23.25S29.5 24.75 29.5 15C29.5 7.544 23.456 1.5 16 1.5Z" fill="${color}" stroke="#ffffff" stroke-width="2.5"/><circle cx="16" cy="14.5" r="5.5" fill="#ffffff"/>${badge ? `<text x="16" y="17.5" text-anchor="middle" fill="${color}" font-size="8.5" font-weight="900" font-family="system-ui,sans-serif">${badge}</text>` : ''}</svg></div>`,
+    iconSize: [32, 40],
+    iconAnchor: [16, 39],
+    popupAnchor: [0, -36],
+});
+
+L.Marker.prototype.options.icon = window.riderHubPinIcon('#6366f1', '');
+
 Alpine.start();
 
 document.documentElement.classList.add('has-motion');

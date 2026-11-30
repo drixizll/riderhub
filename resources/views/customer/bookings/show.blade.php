@@ -367,8 +367,8 @@
                         trackLayers['Street Map'].addTo(map);
                         L.control.layers(trackLayers, null, { position: 'topright' }).addTo(map);
 
-                        L.marker(pickupPoint).addTo(map).bindPopup('Pickup');
-                        L.marker(dropoffPoint).addTo(map).bindPopup('Drop-off');
+                        L.marker(pickupPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#6366f1', 'P') } : {}).addTo(map).bindPopup('Pickup');
+                        L.marker(dropoffPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#f59e0b', 'D') } : {}).addTo(map).bindPopup('Drop-off');
                         map.fitBounds([pickupPoint, dropoffPoint], { padding: [36, 36] });
 
                         let routeLine = L.polyline([pickupPoint, dropoffPoint], {
@@ -587,8 +587,8 @@
                                     maxZoom: 19,
                                 }).addTo(editMap);
 
-                                const pMarker = L.marker([Number(pLat.value), Number(pLng.value)], { draggable: true }).addTo(editMap).bindPopup('Pickup');
-                                const dMarker = L.marker([Number(dLat.value), Number(dLng.value)], { draggable: true }).addTo(editMap).bindPopup('Drop-off');
+                                const pMarker = L.marker([Number(pLat.value), Number(pLng.value)], { draggable: true, ...(window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#6366f1', 'P') } : {}) }).addTo(editMap).bindPopup('Pickup');
+                                const dMarker = L.marker([Number(dLat.value), Number(dLng.value)], { draggable: true, ...(window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#f59e0b', 'D') } : {}) }).addTo(editMap).bindPopup('Drop-off');
                                 editMap.fitBounds([[Number(pLat.value), Number(pLng.value)], [Number(dLat.value), Number(dLng.value)]], { padding: [30, 30] });
 
                                 let mode = 'pickup';

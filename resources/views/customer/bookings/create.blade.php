@@ -306,15 +306,17 @@
             tileLayers['Street Map'].addTo(map);
             L.control.layers(tileLayers, null, { position: 'topright', collapsed: false }).addTo(map);
 
+            const pickupIcon = window.riderHubPinIcon ? window.riderHubPinIcon('#6366f1', 'P') : undefined;
+            const dropoffIcon = window.riderHubPinIcon ? window.riderHubPinIcon('#f59e0b', 'D') : undefined;
             const points = {
                 pickup: {
-                    marker: L.marker([Number(document.getElementById('pickup_lat').value), Number(document.getElementById('pickup_lng').value)], { draggable: true }).addTo(map),
+                    marker: L.marker([Number(document.getElementById('pickup_lat').value), Number(document.getElementById('pickup_lng').value)], { draggable: true, ...(pickupIcon ? { icon: pickupIcon } : {}) }).addTo(map),
                     lat: document.getElementById('pickup_lat'),
                     lng: document.getElementById('pickup_lng'),
                     address: document.getElementById('pickup_address'),
                 },
                 dropoff: {
-                    marker: L.marker([Number(document.getElementById('dropoff_lat').value), Number(document.getElementById('dropoff_lng').value)], { draggable: true }).addTo(map),
+                    marker: L.marker([Number(document.getElementById('dropoff_lat').value), Number(document.getElementById('dropoff_lng').value)], { draggable: true, ...(dropoffIcon ? { icon: dropoffIcon } : {}) }).addTo(map),
                     lat: document.getElementById('dropoff_lat'),
                     lng: document.getElementById('dropoff_lng'),
                     address: document.getElementById('dropoff_address'),

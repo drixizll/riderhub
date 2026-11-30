@@ -131,7 +131,10 @@
                         </div>
                         <div class="space-y-2.5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span>Customer: <span class="font-semibold text-slate-900">{{ $activeBooking->customer->phone ?: $activeBooking->customer->email }}</span></span>
+                                <div>
+                                    <p>Customer: <span class="font-bold text-slate-900">{{ $activeBooking->customer->name }}</span></p>
+                                    <p class="mt-0.5 text-xs text-slate-500">Contact number: <span class="font-semibold text-slate-800">{{ $activeBooking->customer->phone ?: $activeBooking->customer->email }}</span></p>
+                                </div>
                                 @if ($activeBooking->customer->phone)
                                     @php $cleanCustTel = preg_replace('/[^0-9+]/', '', $activeBooking->customer->phone); @endphp
                                     <div class="flex items-center gap-1.5">
@@ -146,7 +149,12 @@
                             </div>
                             @if ($activeBooking->type === 'delivery' && ($activeBooking->recipient_name || $activeBooking->recipient_phone))
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
-                                    <span>📦 Recipient: <span class="font-semibold text-slate-900">{{ $activeBooking->recipient_name ?: 'Parcel Receiver' }}</span>@if ($activeBooking->recipient_phone) <span class="text-xs text-slate-500">({{ $activeBooking->recipient_phone }})</span>@endif</span>
+                                    <div>
+                                        <p>📦 Recipient: <span class="font-bold text-slate-900">{{ $activeBooking->recipient_name ?: 'Parcel Receiver' }}</span></p>
+                                        @if ($activeBooking->recipient_phone)
+                                            <p class="mt-0.5 text-xs text-slate-500">Contact number: <span class="font-semibold text-slate-800">{{ $activeBooking->recipient_phone }}</span></p>
+                                        @endif
+                                    </div>
                                     @if ($activeBooking->recipient_phone)
                                         @php $cleanRecTel = preg_replace('/[^0-9+]/', '', $activeBooking->recipient_phone); @endphp
                                         <div class="flex items-center gap-1.5">
@@ -177,7 +185,7 @@
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
                                 Navigate to {{ $targetLabel }} (Google Maps)
                             </a>
-                            <a href="{{ $wazeUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-extrabold text-sky-800 transition hover:-translate-y-0.5 hover:bg-sky-100 active:scale-95">
+                            <a href="{{ $wazeUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-sky-700 active:scale-95">
                                 <span>🧭</span>
                                 Open in Waze
                             </a>

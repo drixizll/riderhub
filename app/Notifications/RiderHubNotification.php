@@ -30,14 +30,13 @@ class RiderHubNotification extends Notification
                 ? $this->url
                 : url($this->url);
 
-            app()->terminating(static function () use ($email, $name, $title, $body, $actionUrl): void {
-                try {
-                    $safeName = e($name);
-                    $safeTitle = e($title);
-                    $safeBody = e($body);
-                    $safeUrl = e($actionUrl);
+            try {
+                $safeName = e($name);
+                $safeTitle = e($title);
+                $safeBody = e($body);
+                $safeUrl = e($actionUrl);
 
-                    $html = <<<HTML
+                $html = <<<HTML
 <!doctype html>
 <html>
 <body style="margin:0;padding:24px;background:#0f0a1e;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e293b;">
@@ -59,13 +58,12 @@ class RiderHubNotification extends Notification
 </html>
 HTML;
 
-                    Mail::html($html, static function ($mail) use ($email, $name, $title): void {
-                        $mail->to($email, $name)->subject("RiderHub: {$title}");
-                    });
-                } catch (\Throwable) {
-                    // Never block or break booking workflows if SMTP is temporarily slow/unreachable
-                }
-            });
+                Mail::html($html, static function ($mail) use ($email, $name, $title): void {
+                    $mail->to($email, $name)->subject("RiderHub: {$title}");
+                });
+            } catch (\Throwable) {
+                // Never block or break booking workflows if SMTP is temporarily slow/unreachable
+            }
         }
 
         return ['database'];
@@ -111,6 +109,8 @@ HTML;
         $lowerTitle = strtolower($this->title);
 
         return Str::contains($lowerTitle, [
+            'booking created',
+            'booking confirmed',
             'matched',
             'accepted',
             'picked up',

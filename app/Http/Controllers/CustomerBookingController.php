@@ -183,6 +183,23 @@ class CustomerBookingController extends Controller
             return $booking;
         });
 
+        $booking->customer?->notify(new \App\Notifications\RiderHubNotification(
+            $booking->payment_method === 'online' ? 'Booking created — Complete online payment' : 'Booking confirmed',
+            sprintf(
+                'Your %s (#%d) from %s to %s (₱%s) has been created.%s',
+                $booking->type,
+                $booking->id,
+                $booking->pickup_address,
+                $booking->dropoff_address,
+                number_format((float) $booking->fare, 2),
+                $booking->payment_method === 'online'
+                    ? ' Complete your PayMongo checkout so nearby riders can accept your trip.'
+                    : ' Nearby RiderHub riders have been notified!',
+            ),
+            route('customer.bookings.show', $booking, absolute: false),
+            $booking->payment_method === 'online' ? 'payment' : 'booking',
+        ));
+
         if ($booking->payment_method === 'online') {
             return $this->startCheckout($booking, $checkoutService);
         }

@@ -219,6 +219,20 @@ class CustomerBookingController extends Controller
             return redirect()->route('customer.bookings.show', $booking);
         }
 
+        // Auto-sync pending online PayMongo payment on normal page load/refresh so riders are notified immediately once paid
+        if (
+            ! app()->runningUnitTests()
+            && $booking->status === 'pending'
+            && $booking->payment?->method === 'online'
+            && $booking->payment?->status === 'pending'
+            && filled($booking->payment?->paymongo_reference)
+        ) {
+            if ($checkoutService->retrieveAndConfirmPaidSession($booking)) {
+                return redirect()->route('customer.bookings.show', $booking)
+                    ->with('success', 'Payment confirmed by PayMongo! Nearby riders have been notified.');
+            }
+        }
+
         $booking->load('payment');
         $riderRatingAverage = $booking->rider?->ratingsReceived()->avg('score');
         $riderRatingCount = $booking->rider?->ratingsReceived()->count() ?? 0;

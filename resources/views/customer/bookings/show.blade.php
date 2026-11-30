@@ -23,6 +23,29 @@
         @endif
         <x-trip-stepper :booking="$booking" />
 
+        @if ($booking->status === 'pending' && $booking->payment_method === 'online' && ($booking->payment?->status ?? 'pending') !== 'paid')
+            <div class="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 text-lg">💳</span>
+                    <div>
+                        <p class="font-extrabold text-amber-950">Online Payment Required Before Dispatch</p>
+                        <p class="mt-0.5 text-xs leading-5 text-amber-900">Complete your PayMongo checkout (GCash, Maya, or Card) so nearby riders are notified immediately. Already paid? Tap Refresh Status.</p>
+                    </div>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <form method="POST" action="{{ route('customer.bookings.checkout', $booking) }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:brightness-110">
+                            Pay Now with PayMongo →
+                        </button>
+                    </form>
+                    <a href="{{ route('customer.bookings.show', ['booking' => $booking, 'checkout' => 'return']) }}" class="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100">
+                        ↻ Refresh Status
+                    </a>
+                </div>
+            </div>
+        @endif
+
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 to-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
                 <div>

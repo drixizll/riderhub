@@ -98,24 +98,56 @@
                 <!-- Pickup & Drop-off Point Inputs directly below the Map (with touch-scrollable MisOr suggestions) -->
                 @php
                     $misOrOptions = [
+                        // Tagoloan Barangays & Landmarks
                         ['name' => 'Poblacion, Tagoloan, Misamis Oriental', 'lat' => 8.5378, 'lng' => 124.7536],
+                        ['name' => 'Tagoloan Municipal Hall, Poblacion, Tagoloan', 'lat' => 8.5382, 'lng' => 124.7540],
+                        ['name' => 'Tagoloan Public Market, Tagoloan, Misamis Oriental', 'lat' => 8.5365, 'lng' => 124.7528],
+                        ['name' => 'Tagoloan Community College (TCC), Baluarte, Tagoloan', 'lat' => 8.5389, 'lng' => 124.7568],
                         ['name' => 'Baluarte, Tagoloan, Misamis Oriental', 'lat' => 8.5450, 'lng' => 124.7640],
                         ['name' => 'Casinglot, Tagoloan, Misamis Oriental', 'lat' => 8.5267, 'lng' => 124.7574],
+                        ['name' => 'Santa Cruz, Tagoloan, Misamis Oriental', 'lat' => 8.5415, 'lng' => 124.7495],
                         ['name' => 'Sta. Ana, Tagoloan, Misamis Oriental', 'lat' => 8.5553, 'lng' => 124.7706],
                         ['name' => 'Natumolan, Tagoloan, Misamis Oriental', 'lat' => 8.5515, 'lng' => 124.7615],
+                        ['name' => 'Mohon, Tagoloan, Misamis Oriental', 'lat' => 8.5320, 'lng' => 124.7710],
+                        ['name' => 'Gracia, Tagoloan, Misamis Oriental', 'lat' => 8.5290, 'lng' => 124.7485],
+                        ['name' => 'Rosario, Tagoloan, Misamis Oriental', 'lat' => 8.5160, 'lng' => 124.7820],
+                        ['name' => 'Sugbongcogon, Tagoloan, Misamis Oriental', 'lat' => 8.5495, 'lng' => 124.7455],
                         ['name' => 'Phividec Industrial Estate, Tagoloan, Misamis Oriental', 'lat' => 8.5620, 'lng' => 124.7750],
-                        ['name' => 'Tagoloan Community College, Tagoloan, Misamis Oriental', 'lat' => 8.5389, 'lng' => 124.7568],
-                        ['name' => 'Cagayan de Oro City, Misamis Oriental', 'lat' => 8.4810, 'lng' => 124.6498],
-                        ['name' => 'Limketkai Center, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4806, 'lng' => 124.6562],
+                        // Cagayan de Oro Barangays, Malls, Schools & Terminals
+                        ['name' => 'Bugo, Cagayan de Oro, Misamis Oriental', 'lat' => 8.5082, 'lng' => 124.7530],
+                        ['name' => 'Puerto, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4875, 'lng' => 124.7480],
+                        ['name' => 'Agusan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4820, 'lng' => 124.7310],
+                        ['name' => 'Tablon, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4825, 'lng' => 124.7185],
+                        ['name' => 'Cugman, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4765, 'lng' => 124.7025],
+                        ['name' => 'Gusa, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4775, 'lng' => 124.6775],
+                        ['name' => 'Lapasan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4852, 'lng' => 124.6615],
+                        ['name' => 'Agora Bus Terminal, Lapasan, Cagayan de Oro', 'lat' => 8.4876, 'lng' => 124.6584],
+                        ['name' => 'USTP CDO, Lapasan, Cagayan de Oro', 'lat' => 8.4858, 'lng' => 124.6568],
                         ['name' => 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4856, 'lng' => 124.6565],
+                        ['name' => 'Limketkai Center, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4806, 'lng' => 124.6562],
+                        ['name' => 'Centrio Ayala Mall, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4842, 'lng' => 124.6512],
+                        ['name' => 'Gaisano City Mall, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4859, 'lng' => 124.6497],
+                        ['name' => 'Divisoria, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4772, 'lng' => 124.6459],
+                        ['name' => 'Xavier University (Ateneo de Cagayan), CDO', 'lat' => 8.4761, 'lng' => 124.6467],
+                        ['name' => 'Northern Mindanao Medical Center (NMMC), CDO', 'lat' => 8.4819, 'lng' => 124.6476],
+                        ['name' => 'Carmen, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4808, 'lng' => 124.6375],
+                        ['name' => 'SM City CDO Uptown, Upper Carmen, CDO', 'lat' => 8.4547, 'lng' => 124.6238],
+                        ['name' => 'Kauswagan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4945, 'lng' => 124.6352],
+                        ['name' => 'Bulua Bus Terminal, Cagayan de Oro, Misamis Oriental', 'lat' => 8.5112, 'lng' => 124.6095],
+                        ['name' => 'Macasandig, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4638, 'lng' => 124.6455],
+                        // Nearby Misamis Oriental Towns & Key Hubs
                         ['name' => 'Villanueva, Misamis Oriental', 'lat' => 8.5844, 'lng' => 124.7775],
+                        ['name' => 'San Martin, Villanueva, Misamis Oriental', 'lat' => 8.5740, 'lng' => 124.7735],
                         ['name' => 'Jasaan, Misamis Oriental', 'lat' => 8.6544, 'lng' => 124.7535],
                         ['name' => 'Opol, Misamis Oriental', 'lat' => 8.5194, 'lng' => 124.5720],
                         ['name' => 'El Salvador City, Misamis Oriental', 'lat' => 8.5633, 'lng' => 124.5228],
+                        ['name' => 'Alubijid, Misamis Oriental', 'lat' => 8.5706, 'lng' => 124.4750],
+                        ['name' => 'Laguindingan Airport, Misamis Oriental', 'lat' => 8.6122, 'lng' => 124.4565],
                         ['name' => 'Claveria, Misamis Oriental', 'lat' => 8.6100, 'lng' => 124.8944],
                         ['name' => 'Balingasag, Misamis Oriental', 'lat' => 8.7436, 'lng' => 124.7764],
                         ['name' => 'Initao, Misamis Oriental', 'lat' => 8.4972, 'lng' => 124.3075],
-                        ['name' => 'Laguindingan Airport, Misamis Oriental', 'lat' => 8.6122, 'lng' => 124.4565],
+                        ['name' => 'Naawan, Misamis Oriental', 'lat' => 8.4317, 'lng' => 124.2903],
+                        ['name' => 'Manticao, Misamis Oriental', 'lat' => 8.4042, 'lng' => 124.2875],
                         ['name' => 'Gingoog City, Misamis Oriental', 'lat' => 8.8211, 'lng' => 125.1003],
                     ];
                 @endphp
@@ -435,28 +467,9 @@
             const baseFare = Number(@json($fareBase));
             const ratePerKm = Number(@json($farePerKm));
 
-            const knownPlaces = {
-                'poblacion, tagoloan, misamis oriental': { lat: 8.5378, lng: 124.7536 },
-                'baluarte, tagoloan, misamis oriental': { lat: 8.5450, lng: 124.7640 },
-                'casinglot, tagoloan, misamis oriental': { lat: 8.5267, lng: 124.7574 },
-                'sta. ana, tagoloan, misamis oriental': { lat: 8.5553, lng: 124.7706 },
-                'natumolan, tagoloan, misamis oriental': { lat: 8.5515, lng: 124.7615 },
-                'phividec industrial estate, tagoloan, misamis oriental': { lat: 8.5620, lng: 124.7750 },
-                'tagoloan community college, tagoloan, misamis oriental': { lat: 8.5389, lng: 124.7568 },
-                'tagoloan, misamis oriental': { lat: 8.5378, lng: 124.7536 },
-                'cagayan de oro city, misamis oriental': { lat: 8.4810, lng: 124.6498 },
-                'limketkai center, cagayan de oro, misamis oriental': { lat: 8.4806, lng: 124.6562 },
-                'sm cdo downtown, cagayan de oro, misamis oriental': { lat: 8.4856, lng: 124.6565 },
-                'villanueva, misamis oriental': { lat: 8.5844, lng: 124.7775 },
-                'jasaan, misamis oriental': { lat: 8.6544, lng: 124.7535 },
-                'opol, misamis oriental': { lat: 8.5194, lng: 124.5720 },
-                'el salvador city, misamis oriental': { lat: 8.5633, lng: 124.5228 },
-                'claveria, misamis oriental': { lat: 8.6100, lng: 124.8944 },
-                'balingasag, misamis oriental': { lat: 8.7436, lng: 124.7764 },
-                'initao, misamis oriental': { lat: 8.4972, lng: 124.3075 },
-                'laguindingan airport, misamis oriental': { lat: 8.6122, lng: 124.4565 },
-                'gingoog city, misamis oriental': { lat: 8.8211, lng: 125.1003 },
-            };
+            const knownPlaces = Object.fromEntries(
+                @json($misOrOptions).map((p) => [p.name.toLowerCase(), { lat: p.lat, lng: p.lng }])
+            );
 
             function updateFare() {
                 const startLat = Number(points.pickup.lat.value) * Math.PI / 180;

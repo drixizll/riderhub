@@ -221,13 +221,20 @@ class RiderHubAssistantService
             ];
         }
 
-        // 6. Strict Domain Guardrail: only invoke external LLM if the question is actually about RiderHub / Misamis Oriental mobility
-        $isRiderHubTopic = $this->matchesAny($text, [
+        // 6. Strict Domain Guardrail: block off-topic tasks (grammar, essays, homework, coding, trivia) AND only invoke LLM for RiderHub mobility topics
+        $isOffTopicTask = $this->matchesAny($text, [
+            'grammar', 'proofread', 'paraphrase', 'summarize this', 'essay', 'poem', 'story', 'joke', 'riddle',
+            'homework', 'assignment', 'thesis', 'write code', 'python', 'javascript', 'java ', 'c++', 'sql query',
+            'recipe', 'how to cook', 'translate ', 'love advice', 'horoscope', 'who is the president', 'capital of',
+            'solve for x', 'derivative', 'integral', 'lyrics', 'sing a song',
+        ]);
+
+        $isRiderHubTopic = ! $isOffTopicTask && $this->matchesAny($text, [
             'riderhub', 'ride', 'rider', 'driver', 'book', 'booking', 'trip', 'deliver', 'delivery', 'parcel', 'package',
             'tagoloan', 'misamis', 'cdo', 'cagayan', 'villanueva', 'jasaan', 'baluarte', 'poblacion', 'casinglot',
             'pickup', 'drop', 'dropoff', 'map', 'gps', 'track', 'eta', 'route', 'fare', 'price', 'rate', 'tip',
             'pay', 'payment', 'cash', 'gcash', 'maya', 'card', 'receipt', 'pdf', 'history', 'rating', 'review',
-            'account', 'password', 'otp', 'email', 'admin', 'dispatch', 'chat', 'app', 'apk',
+            'account', 'password', 'otp', 'email', 'admin', 'dispatch', 'chat', 'app', 'apk', 'kyc', 'license', 'promo', 'schedule',
         ]);
 
         if ($isRiderHubTopic && ($llmReply = $this->askConfiguredLlm($message, $user, $history))) {

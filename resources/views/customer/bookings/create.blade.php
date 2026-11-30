@@ -700,18 +700,68 @@
                 document.getElementById('delivery-fields').classList.toggle('hidden', event.target.value !== 'delivery');
             });
 
-            document.getElementById('use-current-location').addEventListener('click', () => {
-                if (!navigator.geolocation) return;
+            const locBtn = document.getElementById('use-current-location');
+            locBtn?.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                        detail: { message: 'GPS geolocation is not supported on this device/browser. Please tap your pickup location on the map.' },
+                    }));
+                    return;
+                }
+                const origHtml = locBtn.innerHTML;
+                locBtn.disabled = true;
+                locBtn.textContent = 'Locating your GPS…';
+
                 navigator.geolocation.getCurrentPosition(
-                    ({ coords }) => {
-                        if (!serviceBounds.contains([coords.latitude, coords.longitude])) {
-                            window.alert(`Your current GPS location appears to be outside ${mapCfg.region_name}. Please pin your location directly on the Tagoloan map.`);
-                            return;
+                    async ({ coords }) => {
+                        try {
+                            if (!serviceBounds.contains([coords.latitude, coords.longitude])) {
+                                window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                                    detail: { message: `Your current GPS location appears to be outside ${mapCfg.region_name}. RiderHub operates within Tagoloan & Misamis Oriental — please pick a local pin on the map.` },
+                                }));
+                                return;
+                            }
+
+                            setPoint('pickup', coords.latitude, coords.longitude, true);
+                            map.setView([coords.latitude, coords.longitude], 16);
+
+                            // Reverse-geocode GPS coordinates into a human-readable Pickup address automatically
+                            let resolvedAddr = `Current Location (${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)})`;
+                            try {
+                                const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(coords.latitude)}&lon=${encodeURIComponent(coords.longitude)}`;
+                                const revRes = await fetch(revUrl, { headers: { Accept: 'application/json' } });
+                                if (revRes.ok) {
+                                    const rev = await revRes.json();
+                                    const a = rev.address || {};
+                                    const parts = [
+                                        a.road || a.neighbourhood || a.suburb || a.village,
+                                        a.quarter || a.hamlet || a.barangay,
+                                        a.town || a.city || a.municipality,
+                                        a.province || a.state,
+                                    ].filter(Boolean);
+                                    if (parts.length) {
+                                        resolvedAddr = [...new Set(parts)].join(', ');
+                                    } else if (rev.display_name) {
+                                        resolvedAddr = String(rev.display_name).split(',').slice(0, 3).join(',').trim();
+                                    }
+                                }
+                            } catch {}
+
+                            points.pickup.address.value = resolvedAddr;
+                            // Sync Alpine x-model cleanly without re-triggering forward geocode
+                            points.pickup.address.dispatchEvent(new Event('change'));
+                        } finally {
+                            locBtn.disabled = false;
+                            locBtn.innerHTML = origHtml;
                         }
-                        setPoint('pickup', coords.latitude, coords.longitude);
-                        map.setView([coords.latitude, coords.longitude], 15);
                     },
-                    () => window.alert('Unable to access your current location. Check browser location permissions and try again.'),
+                    () => {
+                        locBtn.disabled = false;
+                        locBtn.innerHTML = origHtml;
+                        window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                            detail: { message: 'Unable to access your current GPS location. Please enable Location permission in your phone or browser settings and try again.' },
+                        }));
+                    },
                     { enableHighAccuracy: true, timeout: 10000 },
                 );
             });

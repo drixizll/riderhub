@@ -116,7 +116,7 @@
         <x-confirm-modal />
         <x-ai-assistant />
         <script>
-            // Subtle Native-Style Tactile UI SFX Engine (Web Audio API, 0ms latency)
+            // RiderHub Contextual Web Audio API SFX Engine (0ms latency, zero external files)
             (() => {
                 let audioCtx = null;
                 const getCtx = () => {
@@ -130,7 +130,7 @@
                     return audioCtx;
                 };
 
-                const playTone = (freqs, duration = 0.055, vol = 0.032, type = 'sine') => {
+                const playTone = (freqs, duration = 0.06, vol = 0.036, type = 'sine', gapRatio = 0.72) => {
                     if (localStorage.getItem('riderhub_sfx') === 'off') return;
                     const ctx = getCtx();
                     if (!ctx) return;
@@ -139,7 +139,7 @@
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = type;
-                        const t = now + idx * (duration * 0.72);
+                        const t = now + idx * (duration * gapRatio);
                         osc.frequency.setValueAtTime(f, t);
                         gain.gain.setValueAtTime(0.0001, t);
                         gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
@@ -147,24 +147,105 @@
                         osc.connect(gain);
                         gain.connect(ctx.destination);
                         osc.start(t);
-                        osc.stop(t + duration + 0.01);
+                        osc.stop(t + duration + 0.02);
                     });
                 };
 
+                const playBell = () => {
+                    if (localStorage.getItem('riderhub_sfx') === 'off') return;
+                    const ctx = getCtx();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    [[1046.5, 0.045, 0.34], [2093, 0.022, 0.24], [3136, 0.01, 0.16]].forEach(([freq, vol, dur]) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(vol, now + 0.006);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + dur + 0.02);
+                    });
+                };
+
+                const playNoiseSweep = (startHz, endHz, duration = 0.45, vol = 0.045, q = 2.5) => {
+                    if (localStorage.getItem('riderhub_sfx') === 'off') return;
+                    const ctx = getCtx();
+                    if (!ctx) return;
+                    const bufferSize = Math.floor(ctx.sampleRate * duration);
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                    const src = ctx.createBufferSource();
+                    src.buffer = buffer;
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.Q.value = q;
+                    const now = ctx.currentTime;
+                    filter.frequency.setValueAtTime(startHz, now);
+                    filter.frequency.exponentialRampToValueAtTime(Math.max(40, endHz), now + duration);
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(vol, now + duration * 0.2);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    src.start(now);
+                    src.stop(now + duration + 0.02);
+                };
+
+                const playWeatherSfx = (weatherText) => {
+                    const w = (weatherText || '').toLowerCase();
+                    if (/thunder|storm|lightning|bagyo/.test(w)) {
+                        playNoiseSweep(950, 75, 0.55, 0.075, 1.2); // thunder crack & rumble
+                    } else if (/rain|drizzle|shower|ulan/.test(w)) {
+                        playTone([1180, 1420, 1050, 1320], 0.045, 0.024, 'sine', 0.65); // raindrop patter
+                    } else if (/wind|cloud|overcast|fog|hangin/.test(w)) {
+                        playNoiseSweep(320, 760, 0.42, 0.038, 3.5); // gentle breeze whoosh
+                    } else {
+                        // Warm sunny chime chord
+                        playTone([523.25, 659.25, 783.99], 0.14, 0.032, 'triangle', 0.35);
+                    }
+                };
+
                 document.addEventListener('pointerdown', (e) => {
-                    const target = e.target?.closest?.('button, a, [role="button"]');
+                    const weatherEl = e.target?.closest?.('[data-weather-widget], [aria-label*="Weather"], [title*="Weather"]');
+                    if (weatherEl) {
+                        playWeatherSfx(weatherEl.textContent || '');
+                        return;
+                    }
+
+                    const target = e.target?.closest?.('button, a, [role="button"], .card-interactive');
                     if (!target || target.disabled) return;
                     const cls = String(target.className || '');
-                    const label = (target.textContent || target.getAttribute('aria-label') || '').toLowerCase();
+                    const aria = (target.getAttribute('aria-label') || '').toLowerCase();
+                    const label = ((target.textContent || '') + ' ' + aria + ' ' + (target.getAttribute('title') || '')).toLowerCase();
 
-                    if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|log out|logout|stop)\b/.test(label)) {
-                        playTone([340, 250], 0.06, 0.035, 'triangle');
-                    } else if (target.type === 'submit' || /\b(confirm|book|accept|complete|save|pay|send)\b/.test(label)) {
-                        playTone([540, 760], 0.055, 0.038, 'sine');
+                    if (aria.includes('notification') || target.querySelector('[data-notif-badge]')) {
+                        playBell();
+                    } else if (/\b(dark mode|light mode|toggle theme|theme)\b/.test(label)) {
+                        const isDarkNow = document.documentElement.dataset.theme === 'dark';
+                        if (isDarkNow) {
+                            playTone([523.25, 659.25, 880], 0.075, 0.034, 'sine', 0.6); // switching to bright light mode
+                        } else {
+                            playTone([783.99, 523.25], 0.09, 0.036, 'sine', 0.7); // switching to smooth dark mode
+                        }
+                    } else if (/\b(account menu|profile|account settings)\b/.test(label) || target.getAttribute('href')?.includes('/profile')) {
+                        playTone([659.25, 880], 0.06, 0.032, 'sine', 0.65);
+                    } else if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|log out|logout|stop)\b/.test(label)) {
+                        playTone([330, 230], 0.065, 0.038, 'triangle');
+                    } else if (target.type === 'submit' || /\b(confirm booking|auto-book|accept|complete|save|pay now|send|where to next)\b/.test(label)) {
+                        playTone([523.25, 659.25, 783.99], 0.065, 0.04, 'sine', 0.65);
                     } else if (/\b(mic|voice|ai|concierge)\b/.test(label)) {
-                        playTone([620, 880], 0.05, 0.034, 'sine');
+                        playTone([660, 990], 0.055, 0.034, 'sine', 0.65);
+                    } else if (cls.includes('card-interactive')) {
+                        playTone([587.33, 739.99], 0.05, 0.03, 'sine', 0.65); // sleek KPI card tap pop
                     } else {
-                        playTone([680], 0.035, 0.024, 'sine');
+                        playTone([680], 0.036, 0.024, 'sine');
                     }
                 }, { passive: true });
             })();

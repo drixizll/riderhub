@@ -300,7 +300,7 @@
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"></span>
                         </span>
-                        <span>🎙️ Listening (<span x-text="voiceLang"></span>)… 5s pause = send</span>
+                        <span>🎙️ Listening (<span x-text="voiceLang"></span>)… 3s pause = send</span>
                     </span>
                     <div class="flex shrink-0 items-center gap-1">
                         <button type="button" @click="voiceLang = voiceLang === 'en-PH' ? 'fil-PH' : 'en-PH'; toggleVoice(); setTimeout(() => toggleVoice(), 120);" class="rounded-lg border border-white/20 bg-white/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-amber-200 hover:bg-white/20" title="Switch voice language" x-text="voiceLang === 'en-PH' ? 'EN/TAG' : 'FIL/BIS'"></button>
@@ -638,7 +638,7 @@
                                 if (this.listening && this.recognition) {
                                     this.recognition.stop();
                                 }
-                            }, 5000);
+                            }, 3000);
                         };
 
                         rec.onstart = () => {

@@ -130,7 +130,7 @@
                     return audioCtx;
                 };
 
-                const playTone = (freqs, duration = 0.06, vol = 0.036, type = 'sine', gapRatio = 0.72) => {
+                const playTone = (freqs, duration = 0.065, vol = 0.075, type = 'sine', gapRatio = 0.68) => {
                     if (localStorage.getItem('riderhub_sfx') === 'off') return;
                     const ctx = getCtx();
                     if (!ctx) return;
@@ -142,7 +142,7 @@
                         const t = now + idx * (duration * gapRatio);
                         osc.frequency.setValueAtTime(f, t);
                         gain.gain.setValueAtTime(0.0001, t);
-                        gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+                        gain.gain.exponentialRampToValueAtTime(vol, t + 0.006);
                         gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
                         osc.connect(gain);
                         gain.connect(ctx.destination);
@@ -156,7 +156,7 @@
                     const ctx = getCtx();
                     if (!ctx) return;
                     const now = ctx.currentTime;
-                    [[1046.5, 0.045, 0.34], [2093, 0.022, 0.24], [3136, 0.01, 0.16]].forEach(([freq, vol, dur]) => {
+                    [[1046.5, 0.095, 0.36], [2093, 0.045, 0.25], [3136, 0.022, 0.16]].forEach(([freq, vol, dur]) => {
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = 'sine';
@@ -285,17 +285,17 @@
                     } else if (/\b(account menu|profile|account settings)\b/.test(label) || target.getAttribute('href')?.includes('/profile')) {
                         playTone([659.25, 880], 0.06, 0.032, 'sine', 0.65);
                     } else if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|release|log out|logout|stop)\b/.test(label)) {
-                        playTone([410, 295, 200], 0.07, 0.04, 'triangle', 0.72); // clear cancel/danger 3-note descend
+                        playTone([410, 295, 200], 0.07, 0.085, 'triangle', 0.7); // clear cancel/danger 3-note descend
                     } else if (target.type === 'submit' || /\b(confirm booking|auto-book|accept|complete|save|pay now|send|where to next)\b/.test(label)) {
-                        playTone([523.25, 659.25, 783.99], 0.065, 0.04, 'sine', 0.65);
+                        playTone([523.25, 659.25, 783.99], 0.065, 0.085, 'sine', 0.62);
                     } else if (/\b(mic|voice|ai|concierge)\b/.test(label)) {
-                        playTone([660, 990], 0.055, 0.034, 'sine', 0.65);
+                        playTone([660, 990], 0.055, 0.075, 'sine', 0.62);
                     } else if (target.closest('aside, nav[aria-label="Mobile quick navigation"]')) {
-                        playTone([490, 650], 0.045, 0.028, 'sine', 0.65); // smooth sidebar & dock nav pop
+                        playTone([520, 740], 0.055, 0.085, 'sine', 0.55); // crisp audible sidebar & dock nav pop
                     } else if (cls.includes('card-interactive')) {
-                        playTone([587.33, 739.99], 0.05, 0.03, 'sine', 0.65); // sleek KPI card tap pop
+                        playTone([587.33, 739.99], 0.055, 0.075, 'sine', 0.62); // sleek KPI card tap pop
                     } else {
-                        playTone([680], 0.036, 0.024, 'sine');
+                        playTone([680], 0.045, 0.065, 'sine');
                     }
                 }, { passive: true });
             })();

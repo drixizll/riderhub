@@ -125,14 +125,6 @@
                         </span>
                         <span class="whitespace-nowrap transition-all duration-200" :class="sidebarHover || sidebarOpen ? 'opacity-100 translate-x-0' : 'lg:opacity-0 lg:-translate-x-2 lg:pointer-events-none'">Export CSV (Excel)</span>
                     </a>
-                @elseif ($role === 'customer')
-                    <a href="{{ route('customer.bookings.export.pdf') }}" target="_blank" title="Export PDF History"
-                       class="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-indigo-50/70 hover:text-indigo-700 active:scale-[0.98]">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:scale-105 group-hover:bg-indigo-600 group-hover:text-white">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6v-8Z" /></svg>
-                        </span>
-                        <span class="whitespace-nowrap transition-all duration-200" :class="sidebarHover || sidebarOpen ? 'opacity-100 translate-x-0' : 'lg:opacity-0 lg:-translate-x-2 lg:pointer-events-none'">Export PDF History</span>
-                    </a>
                 @elseif ($role === 'rider')
                     <a href="{{ route('rider.earnings.export.pdf') }}" target="_blank" title="Earnings PDF Report"
                        class="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-emerald-50/70 hover:text-emerald-700 active:scale-[0.98]">

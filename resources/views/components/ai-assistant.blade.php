@@ -374,6 +374,7 @@
 </div>
 
 @once
+    <x-ui-sfx />
     <style>
         .riderhub-ai-scroll::-webkit-scrollbar { width: 5px; }
         .riderhub-ai-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 9999px; }

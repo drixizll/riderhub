@@ -9,6 +9,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class PayMongoCheckoutService
 {
@@ -302,18 +303,30 @@ class PayMongoCheckoutService
         }
 
         try {
-            $response = $this->client(20)->asJson()->post('/checkout_sessions', [
-                'data' => ['attributes' => $attributes],
-            ]);
+            $candidateMethodSets = [
+                (array) $attributes['payment_method_types'],
+                ['qrph', 'card'],
+                ['qrph'],
+                ['gcash', 'paymaya', 'card'],
+            ];
 
-            // Graceful fallback: if qrph (QR Ph / InstaPay) is not yet activated on this PayMongo merchant account, retry without qrph
-            if (! $response->successful() && $response->status() === 400 && in_array('qrph', (array) $attributes['payment_method_types'], true)) {
-                $fallbackTypes = array_values(array_diff((array) $attributes['payment_method_types'], ['qrph']));
-                if ($fallbackTypes !== []) {
-                    $attributes['payment_method_types'] = $fallbackTypes;
-                    $response = $this->client(20)->asJson()->post('/checkout_sessions', [
-                        'data' => ['attributes' => $attributes],
-                    ]);
+            $response = null;
+            foreach ($candidateMethodSets as $idx => $methodSet) {
+                $attributes['payment_method_types'] = $methodSet;
+                $response = $this->client(20)->asJson()->post('/checkout_sessions', [
+                    'data' => ['attributes' => $attributes],
+                ]);
+
+                // Stop immediately on success or any non-400 error (auth, server, rate limit)
+                if ($response->successful() || $response->status() !== 400) {
+                    break;
+                }
+
+                // Only continue trying fallback payment method combinations if PayMongo rejected an inactive payment_method_type
+                $errorCode = (string) $response->json('errors.0.code', '');
+                $errorDetail = Str::lower((string) $response->json('errors.0.detail', ''));
+                if ($idx === 0 && ! str_contains($errorCode, 'parameter') && ! str_contains($errorDetail, 'payment_method') && ! str_contains($errorDetail, 'not enabled') && ! str_contains($errorDetail, 'not allowed')) {
+                    break;
                 }
             }
         } catch (ConnectionException $exception) {

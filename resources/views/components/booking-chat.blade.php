@@ -21,31 +21,35 @@
     data-csrf="{{ csrf_token() }}"
     data-partner-avatar="{{ $partnerAvatar ?? '' }}"
     data-partner-initials="{{ $partnerInitials }}"
-    class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm"
+    class="rounded-[1.6rem] bg-gradient-to-br from-indigo-500/65 via-violet-500/45 to-indigo-400/55 p-[1.5px] shadow-xl shadow-indigo-950/15"
 >
-    <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 px-4 py-3 text-white">
-        <div class="flex min-w-0 items-center gap-3">
-            <div class="relative h-10 w-10 shrink-0">
-                @if ($partnerAvatar)
-                    <img src="{{ $partnerAvatar }}" alt="{{ $partnerName }}" class="h-10 w-10 rounded-full border-2 border-white/40 object-cover shadow-sm">
-                @else
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/30 bg-white/15 text-xs font-extrabold text-white backdrop-blur-sm">
-                        {{ $partnerInitials }}
-                    </span>
-                @endif
-                <span data-partner-dot class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-indigo-700 bg-slate-300"></span>
-            </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                    <p class="truncate text-sm font-extrabold">{{ $partnerName }}</p>
-                    @if ($partnerGender)
-                        <span class="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-indigo-50">{{ $partnerGender }}</span>
+  <div class="overflow-hidden rounded-[calc(1.6rem-1.5px)] bg-white">
+    <div class="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-4 py-3.5 text-white">
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-400 to-indigo-300 opacity-90" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+                <div class="relative h-10 w-10 shrink-0">
+                    @if ($partnerAvatar)
+                        <img src="{{ $partnerAvatar }}" alt="{{ $partnerName }}" class="h-10 w-10 rounded-xl border border-white/30 object-cover shadow-md">
+                    @else
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-xs font-extrabold text-white backdrop-blur-sm">
+                            {{ $partnerInitials }}
+                        </span>
                     @endif
+                    <span data-partner-dot class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#1c1038] bg-slate-300"></span>
                 </div>
-                <p data-partner-presence class="truncate text-[11px] font-semibold text-indigo-100">Connecting…</p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <p class="truncate text-sm font-extrabold tracking-wide text-white">{{ $partnerName }}</p>
+                        @if ($partnerGender)
+                            <span class="shrink-0 rounded-full border border-white/15 bg-white/15 px-2 py-0.5 text-[10px] font-bold text-violet-100">{{ $partnerGender }}</span>
+                        @endif
+                    </div>
+                    <p data-partner-presence class="truncate text-[11px] font-semibold text-violet-200/80">Connecting…</p>
+                </div>
             </div>
+            <span data-chat-status class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Live Chat</span>
         </div>
-        <span data-chat-status class="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-indigo-50">Live Chat</span>
     </div>
 
     <div data-chat-list class="h-64 space-y-2.5 overflow-y-auto bg-slate-50/70 p-4 text-sm">
@@ -143,6 +147,7 @@
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.105 2.288a.75.75 0 0 0-.826.95l1.414 4.926A1.5 1.5 0 0 0 5.135 9.25h6.115a.75.75 0 0 1 0 1.5H5.135a1.5 1.5 0 0 0-1.442 1.086l-1.414 4.926a.75.75 0 0 0 .826.95 28.897 28.897 0 0 0 15.293-7.155.75.75 0 0 0 0-1.114A28.897 28.897 0 0 0 3.105 2.288Z" /></svg>
         </button>
     </form>
+  </div>
 </div>
 
 <script>

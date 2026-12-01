@@ -32,17 +32,30 @@
         x-transition:leave="transition ease-in duration-140"
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-1 scale-95"
-        class="fixed inset-x-4 top-[4.5rem] z-50 mx-auto max-w-sm overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-indigo-950/15 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-[23rem] sm:max-w-none"
+        class="fixed inset-x-4 top-[4.5rem] z-50 mx-auto max-w-sm rounded-[1.6rem] bg-gradient-to-br from-indigo-500/75 via-violet-500/50 to-indigo-400/65 p-[1.5px] shadow-[0_28px_80px_-15px_rgba(79,70,229,0.55)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-[23.5rem] sm:max-w-none"
     >
-        <div class="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 px-4 py-3.5 text-white">
+      <div class="relative overflow-hidden rounded-[calc(1.6rem-1.5px)] bg-white backdrop-blur-2xl">
+        <div class="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-4 py-3.5 text-white">
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-400 to-indigo-300 opacity-90" aria-hidden="true"></div>
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <h2 class="text-sm font-extrabold tracking-tight">Notifications</h2>
-                    @if ($unreadNotificationCount > 0)
-                        <span class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-sm">{{ $unreadNotificationCount }} new</span>
-                    @endif
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-violet-200 ring-1 ring-white/15">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" /></svg>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm font-extrabold tracking-tight text-white">Notifications</h2>
+                            @if ($unreadNotificationCount > 0)
+                                <span class="inline-flex items-center gap-1 rounded-full border border-red-400/40 bg-red-500/20 px-2 py-0.5 text-[10px] font-extrabold text-red-200">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                    {{ $unreadNotificationCount }} new
+                                </span>
+                            @endif
+                        </div>
+                        <p class="text-[10px] font-medium text-violet-200/75">Live RiderHub alerts</p>
+                    </div>
                 </div>
-                <a href="{{ route('notifications.index') }}" class="rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm transition hover:bg-white/25">View all</a>
+                <a href="{{ route('notifications.index') }}" class="rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm transition hover:border-violet-300/40 hover:bg-white/20">View all →</a>
             </div>
         </div>
 
@@ -91,5 +104,6 @@
                 <button type="submit" class="text-xs font-bold text-indigo-600 transition hover:text-indigo-800">Mark all as read</button>
             </form>
         @endif
+      </div>
     </div>
 </div>

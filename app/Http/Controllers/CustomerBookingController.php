@@ -304,6 +304,11 @@ class CustomerBookingController extends Controller
                 ->with('error', 'Pickup and drop-off must be at least 50 meters apart.');
         }
 
+        if (strtolower(trim($validated['pickup_address'])) === strtolower(trim($validated['dropoff_address']))) {
+            return redirect()->route('customer.bookings.show', $booking)
+                ->with('error', 'Drop-off address cannot be the same as your pickup address.');
+        }
+
         $newFare = $this->calculateFare(
             (float) $validated['pickup_lat'],
             (float) $validated['pickup_lng'],

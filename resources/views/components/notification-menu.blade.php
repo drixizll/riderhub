@@ -34,7 +34,7 @@
         x-transition:leave-end="opacity-0 translate-y-1 scale-95"
         class="fixed inset-x-4 top-[4.5rem] z-50 mx-auto max-w-sm overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-indigo-950/15 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-[23rem] sm:max-w-none"
     >
-        <div class="relative overflow-hidden bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 px-4 py-3.5 text-white">
+        <div class="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 px-4 py-3.5 text-white">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <h2 class="text-sm font-extrabold tracking-tight">Notifications</h2>
@@ -75,8 +75,8 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center justify-between gap-2">
-                                        <span class="truncate text-sm font-bold text-slate-900 group-hover:text-rose-700">{{ $notification->data['title'] ?? 'RiderHub update' }}</span>
-                                        <span class="h-2 w-2 shrink-0 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.75)]"></span>
+                                        <span class="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-700">{{ $notification->data['title'] ?? 'RiderHub update' }}</span>
+                                        <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]"></span>
                                     </span>
                                     <span class="mt-0.5 block text-xs leading-5 text-slate-600">{{ $notification->data['message'] ?? 'You have a new update.' }}</span>
                                     <span class="mt-1.5 block text-[11px] font-medium text-slate-400">{{ $notification->created_at->diffForHumans() }}</span>
@@ -88,7 +88,7 @@
             </div>
             <form method="POST" action="{{ route('notifications.read-all') }}" class="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-center">
                 @csrf
-                <button type="submit" class="text-xs font-bold text-rose-600 transition hover:text-rose-800">Mark all as read</button>
+                <button type="submit" class="text-xs font-bold text-indigo-600 transition hover:text-indigo-800">Mark all as read</button>
             </form>
         @endif
     </div>

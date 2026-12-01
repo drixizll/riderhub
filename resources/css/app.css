@@ -433,18 +433,84 @@ html[data-theme="dark"] .rgb-input-wrap {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 2px;
+    top: 0;
+    height: 2.5px;
     pointer-events: none;
     background: linear-gradient(90deg, transparent, #7c3aed, #ec4899, #fbbf24, #06b6d4, #7c3aed, transparent);
     background-size: 200% 100%;
-    opacity: 0.75;
+    opacity: 0.85;
     animation: riderhub-nav-led 6s linear infinite;
 }
 
 html[data-theme="dark"] .nav-aurora-led::after {
-    opacity: 0.95;
-    box-shadow: 0 0 12px rgb(168 85 247 / 0.55);
+    opacity: 0.98;
+    box-shadow: 0 0 12px rgb(168 85 247 / 0.6);
+}
+
+@keyframes riderhub-sidebar-led {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 0% 200%; }
+}
+
+.sidebar-aurora-led::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 2px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, #7c3aed, #ec4899, #fbbf24, #06b6d4, #7c3aed, transparent);
+    background-size: 100% 200%;
+    opacity: 0.72;
+    animation: riderhub-sidebar-led 6.5s linear infinite;
+}
+
+html[data-theme="dark"] .sidebar-aurora-led::after {
+    opacity: 0.92;
+    box-shadow: 0 0 10px rgb(168 85 247 / 0.5);
+}
+
+/* Animated Living RiderHub Brand Logo */
+@keyframes riderhub-pin-glide {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(1.6px, -1.2px, 0); }
+}
+
+@keyframes riderhub-speed-pulse {
+    0%, 100% { opacity: 0.45; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(-1.5px); }
+}
+
+@keyframes riderhub-shimmer-flow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+.riderhub-logo-pin {
+    animation: riderhub-pin-glide 2.8s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.riderhub-speed-lines {
+    animation: riderhub-speed-pulse 1.8s ease-in-out infinite;
+}
+
+.riderhub-brand-shimmer {
+    background: linear-gradient(90deg, #4f46e5, #9333ea, #ec4899, #f59e0b, #6366f1, #4f46e5);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: riderhub-shimmer-flow 4.5s linear infinite;
+}
+
+html[data-theme="dark"] .riderhub-brand-shimmer {
+    background: linear-gradient(90deg, #a5b4fc, #c084fc, #f472b6, #fde047, #67e8f9, #a5b4fc);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .auth-form-enter {

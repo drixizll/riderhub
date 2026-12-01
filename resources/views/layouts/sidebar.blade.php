@@ -43,7 +43,7 @@
 <aside
     @mouseenter="sidebarHover = true"
     @mouseleave="sidebarHover = false"
-    class="fixed bottom-0 left-0 top-16 z-50 flex w-64 -translate-x-full flex-col overflow-hidden border-r border-slate-200/80 bg-white/95 backdrop-blur-md transition-all duration-300 ease-out lg:translate-x-0"
+    class="sidebar-aurora-led fixed bottom-0 left-0 top-16 z-50 flex w-64 -translate-x-full flex-col overflow-hidden border-r border-slate-200/80 bg-white/95 backdrop-blur-md transition-all duration-300 ease-out lg:translate-x-0"
     :class="[
         sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full',
         sidebarHover ? 'lg:w-64 lg:shadow-2xl lg:shadow-indigo-950/15' : 'lg:w-20 lg:shadow-none'

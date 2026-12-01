@@ -300,9 +300,9 @@
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"></span>
                         </span>
-                        <span>🎙️ Listening… speak your route (English / Tagalog / Bisaya)</span>
+                        <span>🎙️ Listening… auto-sends after 5s silence</span>
                     </span>
-                    <button type="button" @click="toggleVoice()" class="text-[10px] font-extrabold uppercase text-rose-300 hover:text-white">Stop</button>
+                    <button type="button" @click="toggleVoice()" class="shrink-0 rounded-lg bg-rose-500/30 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white hover:bg-rose-500/50">Send Now</button>
                 </div>
                 <div class="flex items-center gap-1.5 rounded-2xl border border-violet-400/25 bg-[#130b29] p-1.5 shadow-inner transition focus-within:border-amber-300/60 focus-within:ring-2 focus-within:ring-violet-500/30">
                     <input
@@ -591,6 +591,7 @@
                     if (!SpeechRec) return;
 
                     if (this.listening && this.recognition) {
+                        clearTimeout(this.voiceSilenceTimer);
                         this.recognition.stop();
                         this.listening = false;
                         return;
@@ -601,31 +602,47 @@
                         rec.lang = 'fil-PH';
                         rec.interimResults = true;
                         rec.maxAlternatives = 1;
-                        rec.continuous = false;
+                        rec.continuous = true;
 
                         let finalTranscript = '';
+                        let sent = false;
+
+                        const armSilenceTimer = () => {
+                            clearTimeout(this.voiceSilenceTimer);
+                            this.voiceSilenceTimer = setTimeout(() => {
+                                if (this.listening && this.recognition) {
+                                    this.recognition.stop();
+                                }
+                            }, 5000);
+                        };
+
                         rec.onstart = () => {
                             this.listening = true;
+                            armSilenceTimer();
                         };
                         rec.onresult = (event) => {
                             let interim = '';
                             for (let i = event.resultIndex; i < event.results.length; i++) {
                                 const t = event.results[i][0].transcript;
                                 if (event.results[i].isFinal) {
-                                    finalTranscript += t;
+                                    finalTranscript += (finalTranscript ? ' ' : '') + t.trim();
                                 } else {
                                     interim += t;
                                 }
                             }
-                            this.draft = (finalTranscript || interim).trim();
+                            this.draft = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+                            armSilenceTimer();
                         };
                         rec.onerror = () => {
+                            clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
                         };
                         rec.onend = () => {
+                            clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
                             const spoken = (finalTranscript || this.draft).trim();
-                            if (spoken.length >= 3 && !this.loading) {
+                            if (!sent && spoken.length >= 3 && !this.loading) {
+                                sent = true;
                                 this.send(spoken);
                             }
                         };
@@ -633,6 +650,7 @@
                         this.recognition = rec;
                         rec.start();
                     } catch {
+                        clearTimeout(this.voiceSilenceTimer);
                         this.listening = false;
                     }
                 },

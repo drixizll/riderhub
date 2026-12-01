@@ -248,6 +248,25 @@
                             Start live location
                         </button>
                         <p data-location-status role="status" aria-live="polite" class="text-center text-xs leading-5 text-slate-500">Share your location while you’re on the trip.</p>
+
+                        <!-- Report Troll / Prank Customer -->
+                        <div x-data="{ openReport: false }" class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-2.5">
+                            <button type="button" @click="openReport = !openReport" class="flex w-full items-center justify-between text-xs font-bold text-amber-800 hover:text-amber-950">
+                                <span>🚩 Report Customer (Troll / Prank)</span>
+                                <span x-text="openReport ? '▲' : '▼'" class="text-[10px]"></span>
+                            </button>
+                            <form x-show="openReport" x-cloak method="POST" action="{{ route('bookings.report', $activeBooking) }}" class="mt-2 space-y-2">
+                                @csrf
+                                <select name="reason" required class="block w-full rounded-lg border border-amber-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:outline-none">
+                                    <option value="Fake / Prank booking">Fake / Prank booking</option>
+                                    <option value="Customer no-show / unreachable">Customer no-show / unreachable</option>
+                                    <option value="Rude or abusive customer">Rude or abusive customer</option>
+                                    <option value="Refused to pay fare">Refused to pay fare</option>
+                                </select>
+                                <input type="text" name="details" maxlength="300" placeholder="Optional details…" class="block w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400">
+                                <button type="submit" class="w-full rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-amber-700">Submit Report to Admin</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 

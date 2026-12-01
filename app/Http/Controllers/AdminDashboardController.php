@@ -81,6 +81,16 @@ class AdminDashboardController extends Controller
             'recentActivityLogs' => \Illuminate\Support\Facades\Schema::hasTable('admin_activity_logs')
                 ? AdminActivityLog::with('admin:id,name')->latest()->limit(8)->get()
                 : collect(),
+            'openReports' => \Illuminate\Support\Facades\Schema::hasTable('user_reports')
+                ? \App\Models\UserReport::with(['reporter:id,name,role', 'reportedUser:id,name,role,is_suspended'])
+                    ->where('status', 'open')
+                    ->latest()
+                    ->limit(12)
+                    ->get()
+                : collect(),
+            'suspendedUsers' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'is_suspended')
+                ? User::where('is_suspended', true)->orderBy('name')->get(['id', 'name', 'email', 'role'])
+                : collect(),
         ]);
     }
 
@@ -449,6 +459,7 @@ class AdminDashboardController extends Controller
             'rider_locations',
             'booking_ratings',
             'notifications',
+            'user_reports',
             'admin_activity_logs',
             'platform_settings',
         ];

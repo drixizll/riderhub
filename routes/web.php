@@ -14,6 +14,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RiderBookingController;
 use App\Http\Controllers\RiderLocationController;
 use App\Http\Controllers\RouteController;
+use App\Http\Controllers\UserReportController;
 use App\Http\Controllers\WeatherController;
 use Illuminate\Support\Facades\Route;
 
@@ -86,6 +87,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::post('/reset-test-data', [AdminDashboardController::class, 'resetTestData'])->middleware('throttle:5,1')->name('reset-test-data');
     Route::post('/settings/google-oauth', [AdminDashboardController::class, 'saveGoogleOAuth'])->middleware('throttle:10,1')->name('settings.google-oauth');
     Route::post('/settings/paymongo', [AdminDashboardController::class, 'savePayMongoSettings'])->middleware('throttle:10,1')->name('settings.paymongo');
+    Route::post('/reports/{report}/suspend', [UserReportController::class, 'suspend'])->middleware('throttle:15,1')->name('reports.suspend');
+    Route::post('/reports/{report}/dismiss', [UserReportController::class, 'dismiss'])->middleware('throttle:15,1')->name('reports.dismiss');
+    Route::post('/users/{user}/unsuspend', [UserReportController::class, 'unsuspend'])->middleware('throttle:15,1')->name('users.unsuspend');
     Route::get('/bookings', [AdminDashboardController::class, 'bookings'])->name('bookings.index');
     Route::get('/bookings/export/pdf', [ReportController::class, 'adminPdf'])->middleware('throttle:10,1')->name('bookings.export.pdf');
     Route::get('/bookings/export/csv', [ReportController::class, 'adminCsv'])->middleware('throttle:10,1')->name('bookings.export.csv');
@@ -111,6 +115,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/bookings/{booking}/messages/{message}/image', [BookingMessageController::class, 'showImage'])->name('bookings.messages.image');
     Route::get('/bookings/{booking}/messages/{message}/audio', [BookingMessageController::class, 'showAudio'])->name('bookings.messages.audio');
     Route::get('/bookings/{booking}/proof', [RiderBookingController::class, 'showProof'])->name('bookings.proof.show');
+    Route::post('/bookings/{booking}/report', [UserReportController::class, 'store'])->middleware('throttle:5,1')->name('bookings.report');
     Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat'])->name('presence.heartbeat');
     Route::post('/presence/offline', [PresenceController::class, 'offline'])->name('presence.offline');
 });

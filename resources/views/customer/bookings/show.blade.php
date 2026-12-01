@@ -395,6 +395,23 @@
                                         <span x-text="copied ? 'Copied ✓' : 'Copy SOS Info'">Copy SOS Info</span>
                                     </button>
                                 </div>
+                                <div x-data="{ openReport: false }" class="mt-3 border-t border-rose-200/70 pt-2.5">
+                                    <button type="button" @click="openReport = !openReport" class="flex w-full items-center justify-between text-[11px] font-bold text-rose-700 hover:text-rose-900">
+                                        <span>🚩 Report Rider (Troll / Misconduct)</span>
+                                        <span x-text="openReport ? '▲' : '▼'"></span>
+                                    </button>
+                                    <form x-show="openReport" x-cloak method="POST" action="{{ route('bookings.report', $booking) }}" class="mt-2 space-y-2">
+                                        @csrf
+                                        <select name="reason" required class="block w-full rounded-lg border border-rose-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-rose-500 focus:outline-none">
+                                            <option value="Fake / Troll / No-show">Fake / Troll / No-show</option>
+                                            <option value="Rude or abusive behavior">Rude or abusive behavior</option>
+                                            <option value="Overcharging / demanding extra fare">Overcharging / demanding extra fare</option>
+                                            <option value="Reckless driving / safety issue">Reckless driving / safety issue</option>
+                                        </select>
+                                        <input type="text" name="details" maxlength="300" placeholder="Optional details…" class="block w-full rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400">
+                                        <button type="submit" class="w-full rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-rose-700">Submit Report to Admin</button>
+                                    </form>
+                                </div>
                             </div>
 
                             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">

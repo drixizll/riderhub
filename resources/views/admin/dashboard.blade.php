@@ -269,6 +269,71 @@
             </section>
         @endif
 
+        <!-- Reported Users & Anti-Troll Moderation -->
+        <section id="reported-users" class="scroll-mt-24 overflow-hidden rounded-2xl border border-rose-200/80 bg-white shadow-sm" aria-label="Reported users moderation">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-950">🚩 Reported Users &amp; Anti-Troll Moderation</h2>
+                        @if (($openReports ?? collect())->count() > 0)
+                            <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-700">{{ $openReports->count() }} open</span>
+                        @endif
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-500">Detect prank/troll accounts. 3 reports auto-suspend an account; admins can suspend or restore anytime.</p>
+                </div>
+                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">3-Strike Auto-Suspend</span>
+            </div>
+
+            @if (($openReports ?? collect())->isEmpty() && ($suspendedUsers ?? collect())->isEmpty())
+                <div class="px-6 py-7 text-center text-xs text-slate-400">No open user reports or suspended accounts right now. Community is clean! ✅</div>
+            @else
+                @if (($openReports ?? collect())->isNotEmpty())
+                    <ul class="divide-y divide-slate-100">
+                        @foreach ($openReports as $rep)
+                            <li class="flex flex-col gap-3 px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                                <div class="min-w-0 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="rounded-md bg-rose-100 px-2 py-0.5 font-extrabold text-rose-700">{{ $rep->reason }}</span>
+                                        <span class="font-bold text-slate-900">Reported: {{ $rep->reportedUser?->name ?? 'User' }} ({{ ucfirst($rep->reportedUser?->role ?? 'user') }})</span>
+                                        <span class="text-slate-400">· Booking #{{ $rep->booking_id }}</span>
+                                    </div>
+                                    <p class="text-slate-500">
+                                        Filed by <span class="font-semibold text-slate-700">{{ $rep->reporter?->name ?? 'User' }}</span>
+                                        @if ($rep->details) — "{{ $rep->details }}" @endif
+                                        · {{ $rep->created_at?->timezone('Asia/Manila')->format('M j, g:i A') }}
+                                    </p>
+                                </div>
+                                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                    <form method="POST" action="{{ route('admin.reports.suspend', $rep) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-700">Suspend Account</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.reports.dismiss', $rep) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">Dismiss</button>
+                                    </form>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if (($suspendedUsers ?? collect())->isNotEmpty())
+                    <div class="border-t border-slate-100 bg-rose-50/40 px-5 py-3.5 sm:px-6">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Currently Suspended Accounts ({{ $suspendedUsers->count() }})</p>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach ($suspendedUsers as $sus)
+                                <form method="POST" action="{{ route('admin.users.unsuspend', $sus) }}" class="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs shadow-xs">
+                                    <span class="font-bold text-slate-800">{{ $sus->name }} <span class="font-normal text-slate-400">({{ ucfirst($sus->role) }})</span></span>
+                                    <button type="submit" class="rounded-lg bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700">Restore</button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            @endif
+        </section>
+
         <!-- Admin Activity & Audit Log -->
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-label="Admin audit log">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">

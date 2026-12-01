@@ -34,6 +34,7 @@ class User extends Authenticatable
         'plate_number',
         'license_photo_path',
         'last_seen_at',
+        'is_suspended',
     ];
 
     /**
@@ -58,6 +59,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_online' => 'boolean',
+            'is_suspended' => 'boolean',
             'last_seen_at' => 'datetime',
         ];
     }

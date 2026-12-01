@@ -144,6 +144,11 @@ class CustomerBookingController extends Controller
         PayMongoCheckoutService $checkoutService,
         BookingNotificationService $notifications,
     ): RedirectResponse {
+        if ($request->user()?->is_suspended) {
+            return redirect()->route('customer.dashboard')
+                ->with('error', 'Your account is currently suspended due to user reports. Please contact RiderHub Support.');
+        }
+
         // Anti-spam guard: a customer can only have 1 active/pending booking at a time (like Grab / Angkas / JoyRide)
         $existingActive = Booking::query()
             ->where('customer_id', Auth::id())

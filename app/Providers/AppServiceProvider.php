@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
             // Auto-ensure new columns exist on production SQLite/MySQL without needing manual remote terminal access
             try {
-                if (! Cache::get('riderhub_schema_v15_ready')) {
+                if (! Cache::get('riderhub_schema_v16_ready')) {
                     if (Schema::hasTable('users')) {
                         Schema::table('users', function (Blueprint $table): void {
                             if (! Schema::hasColumn('users', 'api_token')) {
@@ -64,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
                             }
                             if (! Schema::hasColumn('users', 'last_seen_at')) {
                                 $table->timestamp('last_seen_at')->nullable();
+                            }
+                            if (! Schema::hasColumn('users', 'is_suspended')) {
+                                $table->boolean('is_suspended')->default(false);
                             }
                         });
 
@@ -152,7 +155,21 @@ class AppServiceProvider extends ServiceProvider
                         });
                     }
 
-                    Cache::put('riderhub_schema_v15_ready', true, now()->addDays(7));
+                    if (! Schema::hasTable('user_reports')) {
+                        Schema::create('user_reports', function (Blueprint $table): void {
+                            $table->id();
+                            $table->foreignId('booking_id')->constrained()->cascadeOnDelete();
+                            $table->foreignId('reporter_id')->constrained('users')->cascadeOnDelete();
+                            $table->foreignId('reported_user_id')->constrained('users')->cascadeOnDelete();
+                            $table->string('reason', 100);
+                            $table->text('details')->nullable();
+                            $table->string('status', 20)->default('open');
+                            $table->timestamps();
+                            $table->index(['reported_user_id', 'status']);
+                        });
+                    }
+
+                    Cache::put('riderhub_schema_v16_ready', true, now()->addDays(7));
                 }
 
                 // Auto-purge Recycle Bin bookings older than 30 days (runs every 6 hours)

@@ -14,7 +14,7 @@
 @endphp
 
 <div
-    x-data="riderHubAssistant(@js(route('assistant.chat')), @js(csrf_token()), @js($quickTopics))"
+    x-data="riderHubAssistant(@js(route('assistant.chat')), @js(csrf_token()), @js($quickTopics), @js('riderhub_ai_v2_'.(auth()->id() ?? 'guest')))"
     x-init="init()"
     @riderhub-open-ai.window="open = true; scrollBottom();"
     class="fixed right-4 z-50 sm:right-5 @auth bottom-20 lg:bottom-5 @else bottom-4 sm:bottom-5 @endauth"
@@ -76,22 +76,63 @@
                     <div class="flex items-center gap-1.5">
                         <button
                             type="button"
-                            @click="resetChat()"
-                            title="New conversation"
-                            class="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-violet-200 transition hover:border-amber-300/40 hover:bg-white/10 hover:text-amber-200"
-                            aria-label="Reset conversation"
+                            @click="historyOpen = !historyOpen"
+                            title="Chat history"
+                            :class="historyOpen ? 'border-amber-300/60 bg-amber-400/20 text-amber-200' : 'border-white/10 bg-white/5 text-violet-200 hover:border-amber-300/40 hover:bg-white/10 hover:text-amber-200'"
+                            class="relative flex h-8 w-8 items-center justify-center rounded-xl border transition"
+                            aria-label="Toggle chat history"
                         >
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15" /></svg>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-2.93-7.07L21 7" /></svg>
+                            <span x-show="sessions.length > 0" x-text="sessions.length" class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-slate-950"></span>
                         </button>
                         <button
                             type="button"
-                            @click="open = false"
+                            @click="startNewChat()"
+                            title="New chat (saves current to history)"
+                            class="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-violet-200 transition hover:border-amber-300/40 hover:bg-white/10 hover:text-amber-200"
+                            aria-label="New conversation"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                        </button>
+                        <button
+                            type="button"
+                            @click="open = false; historyOpen = false;"
                             class="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-violet-200 transition hover:border-rose-400/40 hover:bg-rose-500/20 hover:text-white"
                             aria-label="Close RiderHub AI"
                         >
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Saved Chat History Drawer -->
+            <div
+                x-show="historyOpen"
+                x-cloak
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="relative shrink-0 max-h-56 overflow-y-auto border-b border-white/10 bg-[#120926]/95 px-3.5 py-3 text-xs"
+            >
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">🕒 Saved AI Chat History</span>
+                    <button x-show="sessions.length > 0" type="button" @click="clearAllHistory()" class="text-[10px] font-bold text-rose-300 hover:text-rose-200">Clear all</button>
+                </div>
+                <template x-if="sessions.length === 0">
+                    <p class="py-3 text-center text-[11px] text-violet-300/60">No past chats yet. Your conversations auto-save across pages!</p>
+                </template>
+                <div class="space-y-1.5">
+                    <template x-for="sess in sessions" :key="sess.id">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition"
+                             :class="sess.id === activeSessionId ? 'border-amber-300/50 bg-violet-600/30' : 'border-white/10 bg-white/5 hover:border-violet-400/40 hover:bg-white/10'">
+                            <button type="button" @click="loadSession(sess.id)" class="min-w-0 flex-1 text-left">
+                                <p class="truncate text-[11px] font-bold text-white" x-text="sess.title"></p>
+                                <p class="mt-0.5 text-[10px] text-violet-300/70" x-text="`${sess.updatedAt} · ${sess.messages.length} msgs`"></p>
+                            </button>
+                            <button type="button" @click.stop="deleteSession(sess.id)" class="shrink-0 rounded-lg p-1 text-violet-300/60 hover:bg-rose-500/20 hover:text-rose-300" aria-label="Delete chat">✕</button>
+                        </div>
+                    </template>
                 </div>
             </div>
 
@@ -182,7 +223,15 @@
                                     </div>
                                 </template>
                             </div>
-                            <span class="mt-1 px-1 text-[10px] font-semibold tracking-wide text-violet-300/50" x-text="msg.time"></span>
+                            <div class="mt-1 flex items-center gap-2 px-1">
+                                <span class="text-[10px] font-semibold tracking-wide text-violet-300/50" x-text="msg.time"></span>
+                                <template x-if="msg.role !== 'user' && idx > 0">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <button type="button" @click="copyReply(msg.text, idx)" class="text-[10px] font-bold text-violet-300/65 transition hover:text-amber-300" x-text="copiedIdx === idx ? 'Copied ✓' : '📋 Copy'"></button>
+                                        <button type="button" @click="speakReply(msg.text)" class="text-[10px] font-bold text-violet-300/65 transition hover:text-amber-300">🔊 Speak</button>
+                                    </span>
+                                </template>
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -335,16 +384,21 @@
     </style>
 
     <script>
-        function riderHubAssistant(endpoint, csrf, quickTopics) {
+        function riderHubAssistant(endpoint, csrf, quickTopics, storageKey) {
             return {
                 csrfToken: csrf,
+                storageKey: storageKey || 'riderhub_ai_v2_guest',
                 open: false,
+                historyOpen: false,
                 loading: false,
                 listening: false,
+                copiedIdx: null,
                 voiceSupported: typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
                 recognition: null,
                 draft: '',
                 topics: quickTopics || [],
+                activeSessionId: null,
+                sessions: [],
                 messages: [],
                 liveGreeting: 'Good evening',
                 greetingIcon: '🌙',
@@ -352,7 +406,118 @@
                 init() {
                     this.updateClock();
                     setInterval(() => this.updateClock(), 1000);
-                    this.resetChat();
+                    this.hydrateState();
+                },
+                hydrateState() {
+                    try {
+                        const raw = localStorage.getItem(this.storageKey);
+                        if (raw) {
+                            const saved = JSON.parse(raw);
+                            if (Array.isArray(saved.sessions)) {
+                                this.sessions = saved.sessions.slice(0, 15);
+                            }
+                            if (Array.isArray(saved.messages) && saved.messages.length > 0) {
+                                this.messages = saved.messages;
+                                this.activeSessionId = saved.activeSessionId || ('s_' + Date.now());
+                                return;
+                            }
+                        }
+                    } catch {}
+                    this.activeSessionId = 's_' + Date.now();
+                    this.messages = [this.welcomeMessage()];
+                },
+                persistState() {
+                    try {
+                        const userMsgs = this.messages.filter((m) => m.role === 'user');
+                        if (userMsgs.length > 0) {
+                            const title = userMsgs[0].text.slice(0, 42) + (userMsgs[0].text.length > 42 ? '…' : '');
+                            const entry = {
+                                id: this.activeSessionId || ('s_' + Date.now()),
+                                title,
+                                updatedAt: this.nowTime(),
+                                messages: this.messages.slice(-30),
+                            };
+                            this.activeSessionId = entry.id;
+                            this.sessions = [entry, ...this.sessions.filter((s) => s.id !== entry.id)].slice(0, 15);
+                        }
+                        localStorage.setItem(this.storageKey, JSON.stringify({
+                            activeSessionId: this.activeSessionId,
+                            messages: this.messages.slice(-30),
+                            sessions: this.sessions,
+                        }));
+                    } catch {}
+                },
+                welcomeMessage() {
+                    return {
+                        role: 'assistant',
+                        text: `${this.liveGreeting}! I am **RiderHub AI**, your dedicated assistant for **RiderHub Misamis Oriental**.\n\nType or tap **🎙️** to voice-book a ride, or ask me about **fares, promos, live weather, or mobile app install**.`,
+                        actions: [],
+                        time: this.nowTime(),
+                    };
+                },
+                startNewChat() {
+                    this.persistState();
+                    this.activeSessionId = 's_' + Date.now();
+                    this.messages = [this.welcomeMessage()];
+                    this.historyOpen = false;
+                    try {
+                        localStorage.setItem(this.storageKey, JSON.stringify({
+                            activeSessionId: this.activeSessionId,
+                            messages: this.messages,
+                            sessions: this.sessions,
+                        }));
+                    } catch {}
+                    this.scrollBottom();
+                },
+                loadSession(id) {
+                    const found = this.sessions.find((s) => s.id === id);
+                    if (!found) return;
+                    this.activeSessionId = found.id;
+                    this.messages = Array.isArray(found.messages) && found.messages.length ? [...found.messages] : [this.welcomeMessage()];
+                    this.historyOpen = false;
+                    this.persistState();
+                    this.scrollBottom();
+                },
+                deleteSession(id) {
+                    this.sessions = this.sessions.filter((s) => s.id !== id);
+                    if (this.activeSessionId === id) {
+                        this.activeSessionId = 's_' + Date.now();
+                        this.messages = [this.welcomeMessage()];
+                    }
+                    try {
+                        localStorage.setItem(this.storageKey, JSON.stringify({
+                            activeSessionId: this.activeSessionId,
+                            messages: this.messages,
+                            sessions: this.sessions,
+                        }));
+                    } catch {}
+                },
+                clearAllHistory() {
+                    this.sessions = [];
+                    this.activeSessionId = 's_' + Date.now();
+                    this.messages = [this.welcomeMessage()];
+                    this.historyOpen = false;
+                    try { localStorage.removeItem(this.storageKey); } catch {}
+                },
+                copyReply(text, idx) {
+                    const plain = String(text || '').replace(/\*\*/g, '');
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(plain).then(() => {
+                            this.copiedIdx = idx;
+                            setTimeout(() => { if (this.copiedIdx === idx) this.copiedIdx = null; }, 2000);
+                        }).catch(() => {});
+                    }
+                },
+                speakReply(text) {
+                    if (!window.speechSynthesis) return;
+                    try {
+                        window.speechSynthesis.cancel();
+                        const plain = String(text || '').replace(/\*\*/g, '').replace(/[•⚡✅📍🎙️]/g, '');
+                        const utter = new SpeechSynthesisUtterance(plain);
+                        utter.lang = 'en-PH';
+                        utter.rate = 1.03;
+                        window.speechSynthesis.speak(utter);
+                    } catch {}
                 },
                 updateClock() {
                     try {
@@ -503,6 +668,7 @@
                             booking_draft: data.booking_draft || null,
                             time: this.nowTime(),
                         });
+                        this.persistState();
                     } catch {
                         this.messages.push({
                             role: 'assistant',

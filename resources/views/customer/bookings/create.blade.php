@@ -288,7 +288,7 @@
                             }
                         }
                     }"
-                    class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-white to-violet-50/50 p-4 shadow-sm"
+                    class="rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-sm"
                 >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">📍 Saved Favorite Places</p>
@@ -390,7 +390,7 @@
                         </div>
                     </section>
 
-                    <section class="card-interactive rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50/40 to-violet-50/50 p-5 shadow-md shadow-indigo-950/5 sm:p-6">
+                    <section class="card-interactive rounded-2xl border border-indigo-200/80 bg-white p-5 shadow-md shadow-indigo-950/5 sm:p-6">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-2">

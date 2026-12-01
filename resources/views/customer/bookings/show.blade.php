@@ -260,18 +260,40 @@
                                     <textarea id="rating-comment" name="comment" rows="2" maxlength="500" placeholder="What went well?" class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">{{ old('comment') }}</textarea>
                                     <x-input-error :messages="$errors->get('comment')" class="mt-1" />
                                 </div>
-                                <div x-data="{ tip: {{ (int) old('tip_amount', 0) }} }">
+                                <div x-data="{ tip: {{ (int) old('tip_amount', 0) }}, customMode: {{ ! in_array((int) old('tip_amount', 0), [0, 10, 20, 50, 100], true) ? 'true' : 'false' }} }">
                                     <p class="text-sm font-semibold text-slate-700">Add a tip for {{ Str::before($booking->rider->name, ' ') }} <span class="font-normal text-slate-400">(optional)</span></p>
-                                    <input type="hidden" name="tip_amount" :value="tip">
+                                    <input type="hidden" name="tip_amount" :value="tip || 0">
                                     <div class="mt-2 flex flex-wrap gap-2">
-                                        @foreach ([0 => 'No tip', 10 => '+₱10', 20 => '+₱20', 50 => '+₱50'] as $val => $label)
-                                            <button type="button" @click="tip = {{ $val }}"
-                                                :class="tip === {{ $val }} ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'"
+                                        @foreach ([0 => 'No tip', 10 => '+₱10', 20 => '+₱20', 50 => '+₱50', 100 => '+₱100'] as $val => $label)
+                                            <button type="button" @click="customMode = false; tip = {{ $val }}"
+                                                :class="!customMode && Number(tip) === {{ $val }} ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'"
                                                 class="rounded-xl border px-3.5 py-1.5 text-xs font-bold transition">
                                                 {{ $label }}
                                             </button>
                                         @endforeach
+                                        <button type="button" @click="customMode = true; if (!tip || [0,10,20,50,100].includes(Number(tip))) tip = ''; $nextTick(() => $refs.customTip?.focus())"
+                                            :class="customMode ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'"
+                                            class="rounded-xl border px-3.5 py-1.5 text-xs font-bold transition">
+                                            ✏️ Custom ₱
+                                        </button>
                                     </div>
+                                    <div x-show="customMode" x-cloak class="mt-2.5 flex items-center gap-2">
+                                        <div class="relative w-44">
+                                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-indigo-600">₱</span>
+                                            <input
+                                                x-ref="customTip"
+                                                type="text"
+                                                inputmode="numeric"
+                                                maxlength="4"
+                                                placeholder="Enter amount"
+                                                x-model="tip"
+                                                @input="tip = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4); if (Number(tip) > 5000) tip = '5000';"
+                                                class="block w-full rounded-xl border border-indigo-300 bg-white py-2 pl-7 pr-3 text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                            >
+                                        </div>
+                                        <span class="text-xs text-slate-400">Up to ₱5,000</span>
+                                    </div>
+                                    <x-input-error :messages="$errors->get('tip_amount')" class="mt-1.5" />
                                 </div>
                                 <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                                     Submit review

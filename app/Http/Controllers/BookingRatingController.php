@@ -16,7 +16,7 @@ class BookingRatingController extends Controller
         $validated = $request->validate([
             'score' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:500'],
-            'tip_amount' => ['nullable', 'numeric', 'min:0', 'max:500'],
+            'tip_amount' => ['nullable', 'numeric', 'min:0', 'max:5000'],
         ]);
 
         $tipAmount = round((float) ($validated['tip_amount'] ?? 0), 2);

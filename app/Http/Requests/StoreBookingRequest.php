@@ -70,6 +70,12 @@ class StoreBookingRequest extends FormRequest
                     $validator->errors()->add('dropoff_address', 'Pickup and drop-off must be at least 50 meters apart. Adjust the pins on the map.');
                 }
 
+                $pickupAddr = strtolower(trim((string) $this->input('pickup_address', '')));
+                $dropoffAddr = strtolower(trim((string) $this->input('dropoff_address', '')));
+                if ($pickupAddr !== '' && $pickupAddr === $dropoffAddr) {
+                    $validator->errors()->add('dropoff_address', 'Drop-off address cannot be the same as your pickup address.');
+                }
+
                 $code = strtoupper(trim((string) $this->input('promo_code', '')));
                 if ($code !== '') {
                     $promos = config('riderhub.promos', []);

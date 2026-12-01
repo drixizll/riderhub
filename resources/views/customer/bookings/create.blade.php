@@ -159,9 +159,19 @@
                             places: @js($misOrOptions),
                             get filtered() {
                                 const q = (this.query || '').trim().toLowerCase();
-                                return q ? this.places.filter(p => p.name.toLowerCase().includes(q)) : this.places;
+                                const other = (document.getElementById('dropoff_address')?.value || '').trim().toLowerCase();
+                                return this.places.filter(p => {
+                                    const n = p.name.toLowerCase();
+                                    if (other && n === other) return false;
+                                    return !q || n.includes(q);
+                                });
                             },
                             pick(p) {
+                                const other = (document.getElementById('dropoff_address')?.value || '').trim().toLowerCase();
+                                if (other && p.name.toLowerCase() === other) {
+                                    window.dispatchEvent(new CustomEvent('riderhub-area-limit', { detail: { message: 'Pickup and Drop-off cannot be the same location. Please select a different pickup point.' } }));
+                                    return;
+                                }
                                 this.query = p.name;
                                 this.open = false;
                                 window.dispatchEvent(new CustomEvent('riderhub-set-point', { detail: { name: 'pickup', lat: p.lat, lng: p.lng, address: p.name } }));
@@ -203,9 +213,19 @@
                             places: @js($misOrOptions),
                             get filtered() {
                                 const q = (this.query || '').trim().toLowerCase();
-                                return q ? this.places.filter(p => p.name.toLowerCase().includes(q)) : this.places;
+                                const other = (document.getElementById('pickup_address')?.value || '').trim().toLowerCase();
+                                return this.places.filter(p => {
+                                    const n = p.name.toLowerCase();
+                                    if (other && n === other) return false;
+                                    return !q || n.includes(q);
+                                });
                             },
                             pick(p) {
+                                const other = (document.getElementById('pickup_address')?.value || '').trim().toLowerCase();
+                                if (other && p.name.toLowerCase() === other) {
+                                    window.dispatchEvent(new CustomEvent('riderhub-area-limit', { detail: { message: 'Drop-off point cannot be the same as your Pickup point. Please choose a different destination.' } }));
+                                    return;
+                                }
                                 this.query = p.name;
                                 this.open = false;
                                 window.dispatchEvent(new CustomEvent('riderhub-set-point', { detail: { name: 'dropoff', lat: p.lat, lng: p.lng, address: p.name } }));
@@ -544,7 +564,7 @@
             window.addEventListener('riderhub-set-point', (event) => {
                 const { name, lat, lng, address } = event.detail || {};
                 if (!points[name]) return;
-                if (address) points[name].address.value = address;
+                if (address) syncAddressText(name, address);
                 setPoint(name, Number(lat), Number(lng), true);
             });
 
@@ -663,6 +683,7 @@
                         map.removeLayer(gpsAccuracyCircle);
                         gpsAccuracyCircle = null;
                     }
+                    syncAddressText(name, 'Locating pinned address…');
                     const resolved = await reverseGeocode(position.lat, position.lng);
                     syncAddressText(name, resolved);
                 });
@@ -686,9 +707,11 @@
             });
 
             map.on('click', async (event) => {
-                setPoint(selectedPoint, event.latlng.lat, event.latlng.lng);
+                const targetPoint = selectedPoint;
+                setPoint(targetPoint, event.latlng.lat, event.latlng.lng);
+                syncAddressText(targetPoint, 'Locating pinned address…');
                 const resolved = await reverseGeocode(event.latlng.lat, event.latlng.lng);
-                syncAddressText(selectedPoint, resolved);
+                syncAddressText(targetPoint, resolved);
             });
 
             async function findAddress(name, silent = false) {

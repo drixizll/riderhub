@@ -308,29 +308,33 @@
                         @endforeach
                     </ol>
 
-                    <div class="grid gap-5 lg:grid-cols-[1.45fr_0.55fr]">
-                        <div>
-                            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="relative flex h-2.5 w-2.5">
-                                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                                            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                                        </span>
-                                        <h2 class="font-bold text-slate-950">Live rider tracking</h2>
+                    <div class="grid items-start gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+                        <div class="space-y-5">
+                            <div>
+                                <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="relative flex h-2.5 w-2.5">
+                                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                                            </span>
+                                            <h2 class="font-bold text-slate-950">Live rider tracking</h2>
+                                        </div>
+                                        <p data-tracking-status role="status" aria-live="polite" class="mt-1 text-sm text-slate-500">Waiting for the rider to share their location…</p>
                                     </div>
-                                    <p data-tracking-status role="status" aria-live="polite" class="mt-1 text-sm text-slate-500">Waiting for the rider to share their location…</p>
+                                    <div data-tracking-eta class="hidden items-center gap-2 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">
+                                        <span data-eta-distance>—</span>
+                                        <span class="text-indigo-300">·</span>
+                                        <span data-eta-minutes>—</span>
+                                    </div>
                                 </div>
-                                <div data-tracking-eta class="hidden items-center gap-2 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">
-                                    <span data-eta-distance>—</span>
-                                    <span class="text-indigo-300">·</span>
-                                    <span data-eta-minutes>—</span>
-                                </div>
+                                <div id="tracking-map" class="mt-4 h-80 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner" aria-label="Map showing rider location"></div>
                             </div>
-                            <div id="tracking-map" class="mt-4 h-80 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner" aria-label="Map showing rider location"></div>
+
+                            <x-booking-chat :booking="$booking" />
                         </div>
 
-                        <div class="flex flex-col justify-between gap-4">
+                        <div class="flex flex-col gap-4">
                             <!-- Trip Verification PIN & QR Code -->
                             <div id="trip-verification-pin" class="scroll-mt-24 flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4">
                                 <div>
@@ -354,7 +358,7 @@
                                     <p class="font-extrabold uppercase tracking-wider text-rose-700">Safety &amp; SOS</p>
                                     <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Active Trip</span>
                                 </div>
-                                <p class="mt-1.5 text-rose-800/90">Need urgent assistance? Call emergency services or copy your live trip details for family.</p>
+                                <p class="mt-1.5 font-medium text-slate-700">Need urgent assistance? Call emergency services or copy your live trip details for family.</p>
                                 <div class="mt-3 flex flex-wrap gap-2">
                                     <a href="tel:911" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700">
                                         Emergency 911
@@ -373,13 +377,9 @@
 
                             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
                                 <p class="font-bold text-slate-900">Real-time updates</p>
-                                <p class="mt-1">Map coordinates, distance, ETA, and trip status refresh automatically every 5 seconds while this page stays open.</p>
+                                <p class="mt-1">Map coordinates, distance, ETA, and trip status refresh automatically every 3–5 seconds while this page stays open.</p>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mt-6">
-                        <x-booking-chat :booking="$booking" />
                     </div>
                 </div>
                 <script>

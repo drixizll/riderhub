@@ -300,9 +300,12 @@
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"></span>
                         </span>
-                        <span>🎙️ Listening… auto-sends after 5s silence</span>
+                        <span>🎙️ Listening (<span x-text="voiceLang"></span>)… 5s pause = send</span>
                     </span>
-                    <button type="button" @click="toggleVoice()" class="shrink-0 rounded-lg bg-rose-500/30 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white hover:bg-rose-500/50">Send Now</button>
+                    <div class="flex shrink-0 items-center gap-1">
+                        <button type="button" @click="voiceLang = voiceLang === 'en-PH' ? 'fil-PH' : 'en-PH'; toggleVoice(); setTimeout(() => toggleVoice(), 120);" class="rounded-lg border border-white/20 bg-white/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-amber-200 hover:bg-white/20" title="Switch voice language" x-text="voiceLang === 'en-PH' ? 'EN/TAG' : 'FIL/BIS'"></button>
+                        <button type="button" @click="toggleVoice()" class="rounded-lg bg-rose-500/40 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white hover:bg-rose-500/60">Send</button>
+                    </div>
                 </div>
                 <div class="flex items-center gap-1.5 rounded-2xl border border-violet-400/25 bg-[#130b29] p-1.5 shadow-inner transition focus-within:border-amber-300/60 focus-within:ring-2 focus-within:ring-violet-500/30">
                     <input
@@ -392,6 +395,7 @@
                 historyOpen: false,
                 loading: false,
                 listening: false,
+                voiceLang: 'en-PH',
                 copiedIdx: null,
                 voiceSupported: typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
                 recognition: null,
@@ -586,6 +590,27 @@
                         if (box) box.scrollTop = box.scrollHeight;
                     });
                 },
+                normalizeVoiceTranscript(raw) {
+                    let s = String(raw || '').trim();
+                    const fixes = [
+                        [/\b(t\.?\s*c\.?\s*c\.?|ti\s*si\s*si|tisi\s*si)\b/gi, 'TCC'],
+                        [/\b(taguloan|tagolo\s*one|tagoluan|tagolo\s*an)\b/gi, 'Tagoloan'],
+                        [/\b(mahon|muhon|mo\s*on|mowon)\b/gi, 'Mohon'],
+                        [/\b(balwarte|bal\s*warte|baluarti)\b/gi, 'Baluarte'],
+                        [/\b(kasinglot|casing\s*lot|kasing\s*lot)\b/gi, 'Casinglot'],
+                        [/\b(natumulan|nato\s*molan)\b/gi, 'Natumolan'],
+                        [/\b(santa\s*anna|sta\.?\s*anna)\b/gi, 'Sta. Ana'],
+                        [/\b(santa\s*cruz|sta\.?\s*cruz)\b/gi, 'Santa Cruz'],
+                        [/\b(lim\s*kit\s*kai|limket\s*kay|lim\s*ket\s*kai)\b/gi, 'Limketkai'],
+                        [/\b(s\.?\s*m\.?\s*c\.?\s*d\.?\s*o\.?)\b/gi, 'SM CDO'],
+                        [/\b(villa\s*nueva|bilanueva)\b/gi, 'Villanueva'],
+                        [/\b(hasaan|ja\s*saan)\b/gi, 'Jasaan'],
+                        [/\b(g\s*cash|gee\s*cash)\b/gi, 'GCash'],
+                        [/\b(go\s*time|go\s*tyme)\b/gi, 'GoTyme'],
+                    ];
+                    fixes.forEach(([rx, rep]) => { s = s.replace(rx, rep); });
+                    return s.replace(/\s+/g, ' ').trim();
+                },
                 toggleVoice() {
                     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
                     if (!SpeechRec) return;
@@ -599,9 +624,9 @@
 
                     try {
                         const rec = new SpeechRec();
-                        rec.lang = 'fil-PH';
+                        rec.lang = this.voiceLang || 'en-PH';
                         rec.interimResults = true;
-                        rec.maxAlternatives = 1;
+                        rec.maxAlternatives = 3;
                         rec.continuous = true;
 
                         let finalTranscript = '';
@@ -630,7 +655,7 @@
                                     interim += t;
                                 }
                             }
-                            this.draft = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+                            this.draft = this.normalizeVoiceTranscript((finalTranscript + (interim ? ' ' + interim : '')).trim());
                             armSilenceTimer();
                         };
                         rec.onerror = () => {
@@ -640,7 +665,7 @@
                         rec.onend = () => {
                             clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
-                            const spoken = (finalTranscript || this.draft).trim();
+                            const spoken = this.normalizeVoiceTranscript((finalTranscript || this.draft).trim());
                             if (!sent && spoken.length >= 3 && !this.loading) {
                                 sent = true;
                                 this.send(spoken);

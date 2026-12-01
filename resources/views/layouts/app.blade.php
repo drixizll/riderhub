@@ -284,7 +284,9 @@
                         }
                     } else if (/\b(account menu|profile|account settings)\b/.test(label) || target.getAttribute('href')?.includes('/profile')) {
                         playTone([659.25, 880], 0.06, 0.032, 'sine', 0.65);
-                    } else if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|release|log out|logout|stop)\b/.test(label)) {
+                    } else if (/\b(log out|logout|sign out)\b/.test(label)) {
+                        playTone([659.25, 523.25, 392.00], 0.085, 0.085, 'sine', 0.65); // smooth goodbye power-down chime
+                    } else if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|release|stop)\b/.test(label)) {
                         playTone([410, 295, 200], 0.07, 0.085, 'triangle', 0.7); // clear cancel/danger 3-note descend
                     } else if (target.type === 'submit' || /\b(confirm booking|auto-book|accept|complete|save|pay now|send|where to next)\b/.test(label)) {
                         playTone([523.25, 659.25, 783.99], 0.065, 0.085, 'sine', 0.62);

@@ -84,6 +84,35 @@
             </div>
         @endif
 
+        @if (session('rate_limit') || session('error'))
+            <div
+                x-data="{ show: true }"
+                x-show="show"
+                x-init="setTimeout(() => show = false, 7000)"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+                role="alert"
+                class="fixed bottom-20 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-amber-300 bg-white/95 px-4 py-3.5 shadow-2xl shadow-amber-950/15 backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-md"
+            >
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 text-base text-white shadow-md shadow-rose-500/25">
+                    {{ session('rate_limit') ? '🛡️' : '⚠️' }}
+                </span>
+                <div class="min-w-0 flex-1">
+                    @if (session('rate_limit'))
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Anti-Spam Protection</p>
+                    @endif
+                    <p class="text-sm font-semibold text-slate-900">{{ session('rate_limit') ?: session('error') }}</p>
+                </div>
+                <button type="button" @click="show = false" class="ml-auto rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Dismiss alert">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+                </button>
+            </div>
+        @endif
+
         <x-confirm-modal />
         <x-ai-assistant />
         @auth

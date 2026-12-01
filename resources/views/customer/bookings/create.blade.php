@@ -52,7 +52,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('customer.bookings.store') }}" class="space-y-6 pb-20 lg:pb-6" id="booking-form">
+        <form method="POST" action="{{ route('customer.bookings.store') }}" class="space-y-6 pb-20 lg:pb-6" id="booking-form" onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn && !btn.disabled) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-wait'); btn.textContent = 'Confirming booking…'; }">
             @csrf
 
             <section class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">

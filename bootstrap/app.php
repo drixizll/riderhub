@@ -20,5 +20,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['webhooks/paymongo']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, \Illuminate\Http\Request $request) {
+            $retryAfter = max(5, (int) ($e->getHeaders()['Retry-After'] ?? 45));
+            $message = "Slow down! Too many requests. Please wait {$retryAfter} seconds before trying again.";
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'retry_after' => $retryAfter,
+                ], 429, $e->getHeaders());
+            }
+
+            $referer = $request->headers->get('referer');
+            if ($referer && str_starts_with($referer, $request->getSchemeAndHttpHost())) {
+                return redirect()->back()
+                    ->withInput($request->except(['password', 'password_confirmation', 'current_password']))
+                    ->with('rate_limit', $message);
+            }
+
+            return response()->view('errors.429', ['exception' => $e], 429, $e->getHeaders());
+        });
     })->create();

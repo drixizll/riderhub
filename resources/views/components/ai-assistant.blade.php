@@ -616,6 +616,38 @@
                     fixes.forEach(([rx, rep]) => { s = s.replace(rx, rep); });
                     return s.replace(/\s+/g, ' ').trim();
                 },
+                playAiSfx(kind) {
+                    if (localStorage.getItem('riderhub_sfx') === 'off') return;
+                    try {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (!Ctx) return;
+                        if (!this._aiAudioCtx) this._aiAudioCtx = new Ctx();
+                        const ctx = this._aiAudioCtx;
+                        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                        const now = ctx.currentTime;
+
+                        const notes = kind === 'mic-start'
+                            ? [[440, 0, 0.09, 0.085], [659.25, 0.075, 0.14, 0.09]]      // Iconic Siri / ChatGPT listening start chime
+                            : kind === 'mic-end'
+                                ? [[659.25, 0, 0.08, 0.075], [493.88, 0.065, 0.12, 0.07]] // Siri finish & send chime
+                                : [[587.33, 0, 0.07, 0.06], [880, 0.06, 0.12, 0.065]];    // AI reply sparkle chime
+
+                        notes.forEach(([freq, delay, dur, vol]) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            const t = now + delay;
+                            osc.frequency.setValueAtTime(freq, t);
+                            gain.gain.setValueAtTime(0.0001, t);
+                            gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(t);
+                            osc.stop(t + dur + 0.02);
+                        });
+                    } catch {}
+                },
                 toggleVoice() {
                     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
                     this.voiceError = '';
@@ -659,6 +691,7 @@
                         rec.onstart = () => {
                             this.listening = true;
                             this.voiceError = '';
+                            this.playAiSfx('mic-start');
                         };
                         rec.onresult = (event) => {
                             let combined = '';
@@ -695,6 +728,7 @@
                             this.listening = false;
                             const spoken = this.normalizeVoiceTranscript((latestTranscript || this.draft).trim());
                             if (!sent && hasSpoken && spoken.length >= 2 && !this.loading) {
+                                this.playAiSfx('mic-end');
                                 if (userStopped || isMobile) {
                                     sent = true;
                                     this.send(spoken);
@@ -750,6 +784,7 @@
                             booking_draft: data.booking_draft || null,
                             time: this.nowTime(),
                         });
+                        this.playAiSfx('reply');
                         this.persistState();
                     } catch {
                         this.messages.push({

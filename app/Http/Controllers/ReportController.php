@@ -95,10 +95,15 @@ class ReportController extends Controller
         ]);
     }
 
-    public function customerReceipt(Booking $booking): View
+    public function customerReceipt(Booking $booking): View|\Illuminate\Http\RedirectResponse
     {
         $this->authorize('view', $booking);
         $booking->load(['customer', 'rider', 'payment', 'rating']);
+
+        if ($booking->payment?->status !== 'paid' && $booking->status !== 'completed') {
+            return redirect()->route('customer.bookings.show', $booking)
+                ->with('error', 'Official PDF receipt is only available after payment is confirmed (Paid).');
+        }
 
         return view('reports.receipt-pdf', [
             'booking' => $booking,

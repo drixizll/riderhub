@@ -235,6 +235,32 @@ class AppServiceProvider extends ServiceProvider
                 // Non-blocking safeguard
             }
 
+            // Load encrypted PayMongo credentials from platform_settings if configured by Admin (supports both sk_test_ & sk_live_)
+            try {
+                if (Schema::hasTable('platform_settings')) {
+                    $pmRows = DB::table('platform_settings')
+                        ->whereIn('key', ['paymongo_secret_key', 'paymongo_webhook_secret'])
+                        ->pluck('value', 'key');
+                    if (! empty($pmRows['paymongo_secret_key'])) {
+                        $pmSecret = trim(\Illuminate\Support\Facades\Crypt::decryptString((string) $pmRows['paymongo_secret_key']));
+                        if ($pmSecret !== '') {
+                            config([
+                                'services.paymongo.secret_key' => $pmSecret,
+                                'services.paymongo.livemode' => str_starts_with($pmSecret, 'sk_live_'),
+                            ]);
+                        }
+                    }
+                    if (! empty($pmRows['paymongo_webhook_secret'])) {
+                        $pmWebhook = trim(\Illuminate\Support\Facades\Crypt::decryptString((string) $pmRows['paymongo_webhook_secret']));
+                        if ($pmWebhook !== '') {
+                            config(['services.paymongo.webhook_secret' => $pmWebhook]);
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                // Fall back to .env / default test-mode config
+            }
+
             // Ensure PayMongo test-mode checkout works on production even if server .env omits PAYMONGO_* keys
             if (! config('services.paymongo.secret_key')) {
                 config([

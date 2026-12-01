@@ -394,4 +394,48 @@ class AdminDashboardController extends Controller
         return redirect()->route('admin.dashboard')
             ->with('success', 'Google Sign-In credentials saved & encrypted! Continue with Google is now live.');
     }
+
+    public function savePayMongoSettings(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $validated = $request->validate([
+            'paymongo_secret_key' => ['required', 'string', 'max:255', 'regex:/^sk_(test|live)_[A-Za-z0-9]+$/'],
+            'paymongo_webhook_secret' => ['nullable', 'string', 'max:255'],
+        ], [
+            'paymongo_secret_key.regex' => 'PayMongo Secret Key must start with sk_test_ (Sandbox) or sk_live_ (Live GCash/QR Ph).',
+        ]);
+
+        if (! \Illuminate\Support\Facades\Schema::hasTable('platform_settings')) {
+            \Illuminate\Support\Facades\Schema::create('platform_settings', function (\Illuminate\Database\Schema\Blueprint $table): void {
+                $table->string('key', 80)->primary();
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        $now = now();
+        $secretKey = trim($validated['paymongo_secret_key']);
+        $modeLabel = str_starts_with($secretKey, 'sk_live_') ? 'LIVE MODE (Real GCash / GoTyme QR Ph)' : 'TEST MODE (Sandbox)';
+
+        \Illuminate\Support\Facades\DB::table('platform_settings')->updateOrInsert(
+            ['key' => 'paymongo_secret_key'],
+            ['value' => \Illuminate\Support\Facades\Crypt::encryptString($secretKey), 'updated_at' => $now, 'created_at' => $now],
+        );
+
+        if (filled($validated['paymongo_webhook_secret'] ?? null)) {
+            \Illuminate\Support\Facades\DB::table('platform_settings')->updateOrInsert(
+                ['key' => 'paymongo_webhook_secret'],
+                ['value' => \Illuminate\Support\Facades\Crypt::encryptString(trim((string) $validated['paymongo_webhook_secret'])), 'updated_at' => $now, 'created_at' => $now],
+            );
+        }
+
+        AdminActivityLog::record(
+            $request->user()->id,
+            'UPDATE_PAYMONGO',
+            "Updated encrypted PayMongo gateway credentials ({$modeLabel}).",
+            $request->ip(),
+        );
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', "PayMongo credentials saved & encrypted ({$modeLabel})! GCash, GoTyme (QR Ph / InstaPay), Maya & Card checkout are active.");
+    }
 }

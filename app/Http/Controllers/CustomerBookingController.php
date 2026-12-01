@@ -144,6 +144,18 @@ class CustomerBookingController extends Controller
         PayMongoCheckoutService $checkoutService,
         BookingNotificationService $notifications,
     ): RedirectResponse {
+        // Anti-spam guard: a customer can only have 1 active/pending booking at a time (like Grab / Angkas / JoyRide)
+        $existingActive = Booking::query()
+            ->where('customer_id', Auth::id())
+            ->whereIn('status', ['pending', 'accepted', 'picked_up'])
+            ->latest('id')
+            ->first();
+
+        if ($existingActive) {
+            return redirect()->route('customer.bookings.show', $existingActive)
+                ->with('error', "You already have an active booking (#{$existingActive->id}). Please complete or cancel it first before creating a new booking.");
+        }
+
         $validated = $request->validated();
         $rawFare = $this->calculateFare(
             (float) $validated['pickup_lat'],

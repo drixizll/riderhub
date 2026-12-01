@@ -30,6 +30,13 @@ class RiderHubAssistantService
         $text = Str::lower(trim($message));
         $fare = config('riderhub.fare', ['base' => 55.00, 'per_km' => 18.50]);
 
+        // 0. AI Conversational Booking Compiler (English, Tagalog & Bisaya)
+        // e.g. "gusto ko mag book ug ride naa ko sa tcc karun padulong santa ana"
+        $compiledBooking = $this->tryCompileBookingIntent($text, $message, $fare, $user);
+        if ($compiledBooking !== null) {
+            return $compiledBooking;
+        }
+
         // 1. Live RiderHub weather query
         if ($this->matchesAny($text, ['weather', 'ulan', 'rain', 'panahon', 'bagyo', 'temp', 'forecast', 'init ba'])) {
             return $this->weatherReply($user, $lat, $lng);
@@ -771,6 +778,173 @@ class RiderHubAssistantService
         }
 
         return false;
+    }
+
+    /**
+     * Parses natural-language booking requests in English, Tagalog, or Bisaya
+     * (e.g. "gusto ko mag book ug ride naa ko sa tcc karun padulong santa ana")
+     * and compiles all booking fields for 1-click Auto-Book or Pre-Filled Form navigation.
+     *
+     * @param  array{base: float, per_km: float}  $fare
+     * @return array{reply: string, actions: list<array{label: string, url: string}>, suggestions: list<string>, booking_draft?: array<string, mixed>, source: string}|null
+     */
+    private function tryCompileBookingIntent(string $text, string $rawMessage, array $fare, ?User $user): ?array
+    {
+        $hasBookingIntent = $this->matchesAny($text, [
+            'book', 'magbook', 'pabook', 'pa book', 'mag book', 'pa-book',
+            'padulong', 'paingon', 'papunta', 'patungo', 'hatod', 'pahatud',
+            'padala', 'magpadala', 'send a package', 'send parcel', 'deliver',
+        ]);
+
+        // Don't hijack "how to book" / "status ng booking" / "cancel booking" questions
+        if (! $hasBookingIntent || $this->matchesAny($text, ['how to book', 'paano mag book', 'unsaon pag book', 'cancel', 'kansel', 'status', 'my booking'])) {
+            return null;
+        }
+
+        $places = [
+            ['aliases' => ['tagoloan community college', 'tcc'], 'name' => 'Tagoloan Community College (TCC), Baluarte, Tagoloan', 'lat' => 8.5389, 'lng' => 124.7568],
+            ['aliases' => ['tagoloan municipal hall', 'municipal hall', 'munisipyo'], 'name' => 'Tagoloan Municipal Hall, Poblacion, Tagoloan', 'lat' => 8.5382, 'lng' => 124.7540],
+            ['aliases' => ['tagoloan public market', 'public market', 'mercado', 'palengke'], 'name' => 'Tagoloan Public Market, Tagoloan, Misamis Oriental', 'lat' => 8.5365, 'lng' => 124.7528],
+            ['aliases' => ['phividec'], 'name' => 'Phividec Industrial Estate, Tagoloan, Misamis Oriental', 'lat' => 8.5620, 'lng' => 124.7750],
+            ['aliases' => ['sta. ana', 'sta ana', 'santa ana'], 'name' => 'Sta. Ana, Tagoloan, Misamis Oriental', 'lat' => 8.5553, 'lng' => 124.7706],
+            ['aliases' => ['santa cruz', 'sta cruz', 'sta. cruz'], 'name' => 'Santa Cruz, Tagoloan, Misamis Oriental', 'lat' => 8.5415, 'lng' => 124.7495],
+            ['aliases' => ['poblacion', 'tagoloan plaza', 'plaza'], 'name' => 'Poblacion, Tagoloan, Misamis Oriental', 'lat' => 8.5378, 'lng' => 124.7536],
+            ['aliases' => ['baluarte'], 'name' => 'Baluarte, Tagoloan, Misamis Oriental', 'lat' => 8.5450, 'lng' => 124.7640],
+            ['aliases' => ['casinglot'], 'name' => 'Casinglot, Tagoloan, Misamis Oriental', 'lat' => 8.5267, 'lng' => 124.7574],
+            ['aliases' => ['natumolan'], 'name' => 'Natumolan, Tagoloan, Misamis Oriental', 'lat' => 8.5320, 'lng' => 124.7710],
+            ['aliases' => ['mohon'], 'name' => 'Mohon, Tagoloan, Misamis Oriental', 'lat' => 8.5407, 'lng' => 124.7830],
+            ['aliases' => ['gracia'], 'name' => 'Gracia, Tagoloan, Misamis Oriental', 'lat' => 8.5290, 'lng' => 124.7485],
+            ['aliases' => ['rosario'], 'name' => 'Rosario, Tagoloan, Misamis Oriental', 'lat' => 8.5160, 'lng' => 124.7820],
+            ['aliases' => ['sugbongcogon'], 'name' => 'Sugbongcogon, Tagoloan, Misamis Oriental', 'lat' => 8.5495, 'lng' => 124.7455],
+            ['aliases' => ['sm uptown', 'sm city cdo uptown', 'upper carmen'], 'name' => 'SM City CDO Uptown, Upper Carmen, CDO', 'lat' => 8.4547, 'lng' => 124.6238],
+            ['aliases' => ['sm cdo', 'sm downtown', 'sm premier'], 'name' => 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4856, 'lng' => 124.6565],
+            ['aliases' => ['limketkai', 'lkk'], 'name' => 'Limketkai Center, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4806, 'lng' => 124.6562],
+            ['aliases' => ['centrio', 'ayala'], 'name' => 'Centrio Ayala Mall, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4842, 'lng' => 124.6512],
+            ['aliases' => ['gaisano'], 'name' => 'Gaisano City Mall, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4859, 'lng' => 124.6497],
+            ['aliases' => ['agora'], 'name' => 'Agora Bus Terminal, Lapasan, Cagayan de Oro', 'lat' => 8.4876, 'lng' => 124.6584],
+            ['aliases' => ['ustp'], 'name' => 'USTP CDO, Lapasan, Cagayan de Oro', 'lat' => 8.4858, 'lng' => 124.6568],
+            ['aliases' => ['divisoria'], 'name' => 'Divisoria, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4772, 'lng' => 124.6459],
+            ['aliases' => ['xavier', 'ateneo'], 'name' => 'Xavier University (Ateneo de Cagayan), CDO', 'lat' => 8.4761, 'lng' => 124.6467],
+            ['aliases' => ['nmmc', 'provincial hospital'], 'name' => 'Northern Mindanao Medical Center (NMMC), CDO', 'lat' => 8.4819, 'lng' => 124.6476],
+            ['aliases' => ['bulua'], 'name' => 'Bulua Bus Terminal, Cagayan de Oro, Misamis Oriental', 'lat' => 8.5112, 'lng' => 124.6095],
+            ['aliases' => ['bugo'], 'name' => 'Bugo, Cagayan de Oro, Misamis Oriental', 'lat' => 8.5082, 'lng' => 124.7530],
+            ['aliases' => ['puerto'], 'name' => 'Puerto, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4875, 'lng' => 124.7480],
+            ['aliases' => ['agusan'], 'name' => 'Agusan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4820, 'lng' => 124.7310],
+            ['aliases' => ['tablon'], 'name' => 'Tablon, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4825, 'lng' => 124.7185],
+            ['aliases' => ['cugman'], 'name' => 'Cugman, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4765, 'lng' => 124.7025],
+            ['aliases' => ['gusa'], 'name' => 'Gusa, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4775, 'lng' => 124.6775],
+            ['aliases' => ['lapasan'], 'name' => 'Lapasan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4852, 'lng' => 124.6615],
+            ['aliases' => ['carmen'], 'name' => 'Carmen, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4808, 'lng' => 124.6375],
+            ['aliases' => ['kauswagan'], 'name' => 'Kauswagan, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4945, 'lng' => 124.6352],
+            ['aliases' => ['macasandig'], 'name' => 'Macasandig, Cagayan de Oro, Misamis Oriental', 'lat' => 8.4638, 'lng' => 124.6455],
+            ['aliases' => ['villanueva'], 'name' => 'Villanueva, Misamis Oriental', 'lat' => 8.5844, 'lng' => 124.7775],
+            ['aliases' => ['jasaan'], 'name' => 'Jasaan, Misamis Oriental', 'lat' => 8.6544, 'lng' => 124.7535],
+            ['aliases' => ['opol'], 'name' => 'Opol, Misamis Oriental', 'lat' => 8.5194, 'lng' => 124.5720],
+            ['aliases' => ['el salvador'], 'name' => 'El Salvador City, Misamis Oriental', 'lat' => 8.5633, 'lng' => 124.5228],
+            ['aliases' => ['alubijid'], 'name' => 'Alubijid, Misamis Oriental', 'lat' => 8.5706, 'lng' => 124.4750],
+            ['aliases' => ['laguindingan', 'airport'], 'name' => 'Laguindingan Airport, Misamis Oriental', 'lat' => 8.6122, 'lng' => 124.4565],
+            ['aliases' => ['claveria'], 'name' => 'Claveria, Misamis Oriental', 'lat' => 8.6100, 'lng' => 124.8944],
+            ['aliases' => ['balingasag'], 'name' => 'Balingasag, Misamis Oriental', 'lat' => 8.7436, 'lng' => 124.7764],
+            ['aliases' => ['gingoog'], 'name' => 'Gingoog City, Misamis Oriental', 'lat' => 8.8211, 'lng' => 125.1003],
+        ];
+
+        $matches = [];
+        foreach ($places as $place) {
+            foreach ($place['aliases'] as $alias) {
+                if (preg_match('/\b'.preg_quote($alias, '/').'\b/i', $text, $m, PREG_OFFSET_CAPTURE)) {
+                    $matches[] = [
+                        'pos' => (int) $m[0][1],
+                        'place' => $place,
+                    ];
+                    break;
+                }
+            }
+        }
+
+        // Deduplicate by place name and sort by appearance order in the user's message
+        usort($matches, static fn (array $a, array $b): int => $a['pos'] <=> $b['pos']);
+        $uniquePlaces = [];
+        foreach ($matches as $m) {
+            $name = $m['place']['name'];
+            if (! isset($uniquePlaces[$name])) {
+                $uniquePlaces[$name] = $m['place'];
+            }
+        }
+        $ordered = array_values($uniquePlaces);
+
+        if (count($ordered) < 2) {
+            return null;
+        }
+
+        $pickup = $ordered[0];
+        $dropoff = $ordered[1];
+
+        $type = $this->matchesAny($text, ['delivery', 'parcel', 'package', 'padala', 'magpadala', 'box', 'documents']) ? 'delivery' : 'ride';
+        $paymentMethod = $this->matchesAny($text, ['gcash', 'gotyme', 'maya', 'paymaya', 'online', 'qr', 'instapay', 'card', 'paymongo']) ? 'online' : 'cash';
+        $itemDesc = $type === 'delivery' ? 'Parcel / Delivery compiled via RiderHub AI' : null;
+
+        // Calculate exact Haversine distance & upfront fare
+        $earthKm = 6371.0;
+        $dLat = deg2rad($dropoff['lat'] - $pickup['lat']);
+        $dLng = deg2rad($dropoff['lng'] - $pickup['lng']);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($pickup['lat'])) * cos(deg2rad($dropoff['lat'])) * sin($dLng / 2) ** 2;
+        $distanceKm = round($earthKm * 2 * atan2(sqrt($a), sqrt(1 - $a)), 2);
+        $base = (float) ($fare['base'] ?? 55.00);
+        $perKm = (float) ($fare['per_km'] ?? 18.50);
+        $estFare = round(max(35.00, $base + ($distanceKm * $perKm)), 2);
+
+        $queryParams = array_filter([
+            'type' => $type,
+            'pickup_address' => $pickup['name'],
+            'pickup_lat' => $pickup['lat'],
+            'pickup_lng' => $pickup['lng'],
+            'dropoff_address' => $dropoff['name'],
+            'dropoff_lat' => $dropoff['lat'],
+            'dropoff_lng' => $dropoff['lng'],
+            'payment_method' => $paymentMethod,
+            'item_description' => $itemDesc,
+        ], static fn ($v) => $v !== null && $v !== '');
+
+        $serviceLabel = $type === 'delivery' ? 'Express Delivery' : 'Ride';
+        $paymentLabel = $paymentMethod === 'online' ? 'GCash / GoTyme (QR Ph) / Maya via PayMongo' : 'Cash to Rider';
+
+        $reply = "✅ **Booking Compiled by RiderHub AI!**\n"
+            ."• **Service:** {$serviceLabel}\n"
+            ."• **Pickup:** {$pickup['name']}\n"
+            ."• **Drop-off:** {$dropoff['name']}\n"
+            ."• **Distance:** ~{$distanceKm} km\n"
+            ."• **Estimated Fare:** ₱".number_format($estFare, 2)."\n"
+            ."• **Payment:** {$paymentLabel}\n\n"
+            .($user?->role === 'customer'
+                ? 'Tap **⚡ Confirm & Auto-Book Now** below to book immediately, or open the pre-filled booking form to adjust your map pin or add a promo code!'
+                : 'Log in as a **Customer** to auto-book this route with 1 tap!');
+
+        $actions = $user?->role === 'customer'
+            ? [['label' => 'Open Pre-Filled Form', 'url' => route('customer.bookings.create', $queryParams)]]
+            : [
+                ['label' => 'Log in to Book', 'url' => route('login')],
+                ['label' => 'Register Customer', 'url' => route('register')],
+            ];
+
+        return [
+            'reply' => $reply,
+            'actions' => $actions,
+            'booking_draft' => [
+                'can_auto_book' => $user?->role === 'customer',
+                'store_url' => route('customer.bookings.store'),
+                'type' => $type,
+                'pickup_address' => $pickup['name'],
+                'pickup_lat' => $pickup['lat'],
+                'pickup_lng' => $pickup['lng'],
+                'dropoff_address' => $dropoff['name'],
+                'dropoff_lat' => $dropoff['lat'],
+                'dropoff_lng' => $dropoff['lng'],
+                'payment_method' => $paymentMethod,
+                'item_description' => $itemDesc,
+            ],
+            'suggestions' => ['Book ride from Mohon to SM CDO', 'Promo codes', 'Check Tagoloan weather'],
+            'source' => 'ai_booking_compiler',
+        ];
     }
 
     /**

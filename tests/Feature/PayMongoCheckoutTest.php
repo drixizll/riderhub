@@ -57,7 +57,7 @@ class PayMongoCheckoutTest extends TestCase
             $request->url() === 'https://api.paymongo.com/v1/checkout_sessions'
             && $request->method() === 'POST'
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('sk_test_riderhub:'))
-            && $request['data']['attributes']['payment_method_types'] === ['card', 'gcash', 'paymaya']
+            && $request['data']['attributes']['payment_method_types'] === ['gcash', 'qrph', 'paymaya', 'card']
             && $request['data']['attributes']['line_items'][0]['currency'] === 'PHP'
         );
     }

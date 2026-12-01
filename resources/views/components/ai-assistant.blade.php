@@ -1,5 +1,6 @@
 @php
     $quickTopics = [
+        ['icon' => '⚡', 'label' => 'AI Auto-Book', 'prompt' => 'Book ride from TCC to Sta. Ana'],
         ['icon' => '🏍️', 'label' => 'Book a Ride', 'prompt' => 'How to book a ride?'],
         ['icon' => '💵', 'label' => 'Fare 5 km', 'prompt' => 'Estimate fare for 5 km'],
         ['icon' => '🎟️', 'label' => 'Promo Codes', 'prompt' => 'Promo codes'],
@@ -147,6 +148,26 @@
                             >
                                 <div class="whitespace-pre-line break-words" x-html="formatMessage(msg.text)"></div>
 
+                                <template x-if="msg.booking_draft && msg.booking_draft.can_auto_book">
+                                    <form method="POST" :action="msg.booking_draft.store_url" class="mt-3 border-t border-white/10 pt-2.5">
+                                        <input type="hidden" name="_token" :value="csrfToken">
+                                        <input type="hidden" name="type" :value="msg.booking_draft.type">
+                                        <input type="hidden" name="pickup_address" :value="msg.booking_draft.pickup_address">
+                                        <input type="hidden" name="pickup_lat" :value="msg.booking_draft.pickup_lat">
+                                        <input type="hidden" name="pickup_lng" :value="msg.booking_draft.pickup_lng">
+                                        <input type="hidden" name="dropoff_address" :value="msg.booking_draft.dropoff_address">
+                                        <input type="hidden" name="dropoff_lat" :value="msg.booking_draft.dropoff_lat">
+                                        <input type="hidden" name="dropoff_lng" :value="msg.booking_draft.dropoff_lng">
+                                        <input type="hidden" name="payment_method" :value="msg.booking_draft.payment_method">
+                                        <template x-if="msg.booking_draft.item_description">
+                                            <input type="hidden" name="item_description" :value="msg.booking_draft.item_description">
+                                        </template>
+                                        <button type="submit" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-extrabold text-white shadow-md shadow-emerald-900/40 transition hover:brightness-110 active:scale-95">
+                                            <span>⚡ Confirm &amp; Auto-Book Now</span>
+                                        </button>
+                                    </form>
+                                </template>
+
                                 <template x-if="msg.actions && msg.actions.length">
                                     <div class="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-2.5">
                                         <template x-for="act in msg.actions" :key="act.url + act.label">
@@ -292,6 +313,7 @@
     <script>
         function riderHubAssistant(endpoint, csrf, quickTopics) {
             return {
+                csrfToken: csrf,
                 open: false,
                 loading: false,
                 draft: '',
@@ -401,6 +423,7 @@
                             role: 'assistant',
                             text: data.reply || 'Sorry, I could not process that request right now.',
                             actions: data.actions || [],
+                            booking_draft: data.booking_draft || null,
                             time: this.nowTime(),
                         });
                     } catch {

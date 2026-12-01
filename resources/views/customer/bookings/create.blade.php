@@ -155,7 +155,7 @@
                     <article
                         x-data="{
                             open: false,
-                            query: @js(old('pickup_address', '')),
+                            query: @js(old('pickup_address', request('pickup_address', ''))),
                             places: @js($misOrOptions),
                             get filtered() {
                                 const q = (this.query || '').trim().toLowerCase();
@@ -191,15 +191,15 @@
                             </div>
                         </div>
                         <x-input-error :messages="$errors->get('pickup_address')" class="mt-2" />
-                        <input type="hidden" id="pickup_lat" name="pickup_lat" value="{{ old('pickup_lat', $mapConfig['default_pickup']['lat'] ?? 8.5378) }}">
-                        <input type="hidden" id="pickup_lng" name="pickup_lng" value="{{ old('pickup_lng', $mapConfig['default_pickup']['lng'] ?? 124.7536) }}">
+                        <input type="hidden" id="pickup_lat" name="pickup_lat" value="{{ old('pickup_lat', request('pickup_lat', $mapConfig['default_pickup']['lat'] ?? 8.5378)) }}">
+                        <input type="hidden" id="pickup_lng" name="pickup_lng" value="{{ old('pickup_lng', request('pickup_lng', $mapConfig['default_pickup']['lng'] ?? 124.7536)) }}">
                         <p data-coordinates="pickup" class="mt-3 text-xs text-slate-400"></p>
                     </article>
 
                     <article
                         x-data="{
                             open: false,
-                            query: @js(old('dropoff_address', '')),
+                            query: @js(old('dropoff_address', request('dropoff_address', ''))),
                             places: @js($misOrOptions),
                             get filtered() {
                                 const q = (this.query || '').trim().toLowerCase();
@@ -235,8 +235,8 @@
                             </div>
                         </div>
                         <x-input-error :messages="$errors->get('dropoff_address')" class="mt-2" />
-                        <input type="hidden" id="dropoff_lat" name="dropoff_lat" value="{{ old('dropoff_lat', $mapConfig['default_dropoff']['lat'] ?? 8.5515) }}">
-                        <input type="hidden" id="dropoff_lng" name="dropoff_lng" value="{{ old('dropoff_lng', $mapConfig['default_dropoff']['lng'] ?? 124.7615) }}">
+                        <input type="hidden" id="dropoff_lat" name="dropoff_lat" value="{{ old('dropoff_lat', request('dropoff_lat', $mapConfig['default_dropoff']['lat'] ?? 8.5515)) }}">
+                        <input type="hidden" id="dropoff_lng" name="dropoff_lng" value="{{ old('dropoff_lng', request('dropoff_lng', $mapConfig['default_dropoff']['lng'] ?? 124.7615)) }}">
                         <p data-coordinates="dropoff" class="mt-3 text-xs text-slate-400"></p>
                     </article>
                 </div>
@@ -249,23 +249,23 @@
                             <div>
                                 <label for="type" class="block text-sm font-semibold text-slate-700">What do you need?</label>
                                 <select id="type" name="type" required class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                                    <option value="ride" @selected(old('type', 'ride') === 'ride')>Book a ride</option>
-                                    <option value="delivery" @selected(old('type') === 'delivery')>Send a package</option>
+                                    <option value="ride" @selected(old('type', request('type', 'ride')) === 'ride')>Book a ride</option>
+                                    <option value="delivery" @selected(old('type', request('type', 'ride')) === 'delivery')>Send a package</option>
                                 </select>
                             </div>
                             <div>
                                 <label for="payment_method" class="block text-sm font-semibold text-slate-700">Payment method</label>
                                 <select id="payment_method" name="payment_method" required class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                                    <option value="cash" @selected(old('payment_method', 'cash') === 'cash')>Cash to rider</option>
-                                    <option value="online" @selected(old('payment_method') === 'online')>GCash, Maya, or card via PayMongo</option>
+                                    <option value="cash" @selected(old('payment_method', request('payment_method', 'cash')) === 'cash')>Cash to rider</option>
+                                    <option value="online" @selected(old('payment_method', request('payment_method', 'cash')) === 'online')>GCash, GoTyme (QR Ph / InstaPay), Maya, or card via PayMongo</option>
                                 </select>
-                                <p class="mt-2 text-xs leading-5 text-slate-500">Pay securely on PayMongo with GCash, Maya (formerly PayMaya), or Visa/Mastercard credit, debit, and prepaid cards. Your rider request is sent after payment is confirmed.</p>
+                                <p class="mt-2 text-xs leading-5 text-slate-500">Pay online with GCash, GoTyme / InstaPay Scan QR (QR Ph), Maya, or Visa/Mastercard via PayMongo. Your rider request, Gmail confirmation, and PDF receipt unlock automatically once paid.</p>
                             </div>
-                            <div id="delivery-fields" class="{{ old('type') === 'delivery' ? '' : 'hidden' }} space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4">
+                            <div id="delivery-fields" class="{{ old('type', request('type')) === 'delivery' ? '' : 'hidden' }} space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4">
                                 <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800">📦 Parcel &amp; Recipient Details</p>
                                 <div>
                                     <label for="item_description" class="block text-sm font-semibold text-slate-700">Package description</label>
-                                    <textarea id="item_description" name="item_description" rows="2" maxlength="255" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="What are you sending? (e.g. Food, Documents, Box)">{{ old('item_description') }}</textarea>
+                                    <textarea id="item_description" name="item_description" rows="2" maxlength="255" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="What are you sending? (e.g. Food, Documents, Box)">{{ old('item_description', request('item_description')) }}</textarea>
                                     <x-input-error :messages="$errors->get('item_description')" class="mt-1.5" />
                                 </div>
                                 <div class="grid gap-3 sm:grid-cols-2">

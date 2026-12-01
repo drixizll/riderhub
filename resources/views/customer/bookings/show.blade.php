@@ -29,7 +29,7 @@
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 text-lg">💳</span>
                     <div>
                         <p class="font-extrabold text-amber-950">Online Payment Required Before Dispatch</p>
-                        <p class="mt-0.5 text-xs leading-5 text-amber-900">Complete your PayMongo checkout (GCash, Maya, or Card) so nearby riders are notified immediately. Already paid? Tap Refresh Status.</p>
+                        <p class="mt-0.5 text-xs leading-5 text-amber-900">Complete your PayMongo checkout (GCash, GoTyme / QR Ph InstaPay Scan QR, Maya, or Card) so nearby riders are notified immediately. Already paid? Tap Refresh Status.</p>
                     </div>
                 </div>
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
@@ -77,10 +77,12 @@
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" /></svg>
                             <span x-text="copied ? 'Copied ✓' : 'Share Trip'">Share Trip</span>
                         </button>
-                        <a href="{{ route('customer.bookings.receipt', $booking) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-50">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6v-8Z" /></svg>
-                            PDF Receipt
-                        </a>
+                        @if ($booking->payment?->status === 'paid' || $booking->status === 'completed')
+                            <a href="{{ route('customer.bookings.receipt', $booking) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-50">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6v-8Z" /></svg>
+                                PDF Receipt
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

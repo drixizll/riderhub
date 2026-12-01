@@ -305,6 +305,17 @@ class PayMongoCheckoutService
             $response = $this->client(20)->asJson()->post('/checkout_sessions', [
                 'data' => ['attributes' => $attributes],
             ]);
+
+            // Graceful fallback: if qrph (QR Ph / InstaPay) is not yet activated on this PayMongo merchant account, retry without qrph
+            if (! $response->successful() && $response->status() === 400 && in_array('qrph', (array) $attributes['payment_method_types'], true)) {
+                $fallbackTypes = array_values(array_diff((array) $attributes['payment_method_types'], ['qrph']));
+                if ($fallbackTypes !== []) {
+                    $attributes['payment_method_types'] = $fallbackTypes;
+                    $response = $this->client(20)->asJson()->post('/checkout_sessions', [
+                        'data' => ['attributes' => $attributes],
+                    ]);
+                }
+            }
         } catch (ConnectionException $exception) {
             Log::warning('PayMongo checkout session request could not reach the provider.', [
                 'booking_id' => $booking->id,

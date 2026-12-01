@@ -346,6 +346,50 @@
                 </div>
             </form>
         </section>
+
+        <!-- Encrypted PayMongo Payment Gateway Settings (GCash, GoTyme / QR Ph InstaPay, Maya, Card) -->
+        @php
+            $pmKey = (string) config('services.paymongo.secret_key', '');
+            $pmIsLive = str_starts_with($pmKey, 'sk_live_');
+            $pmConfigured = $pmKey !== '';
+        @endphp
+        <section x-data="{ openPaymongo: false }" class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
+            <button type="button" @click="openPaymongo = !openPaymongo" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left sm:px-6">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg">💳</span>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-bold text-slate-950">PayMongo Payment Gateway (GCash · GoTyme QR Ph · Maya)</h2>
+                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold {{ $pmIsLive ? 'bg-emerald-100 text-emerald-700' : ($pmConfigured ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-800') }}">
+                                {{ $pmIsLive ? '● LIVE MODE (Real GCash / QR Ph)' : ($pmConfigured ? '● TEST MODE (Sandbox)' : 'Not configured') }}
+                            </span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">Supports GCash, GoTyme / InstaPay Scan QR (QR Ph), Maya &amp; Cards. Keys are encrypted at rest in the database.</p>
+                    </div>
+                </div>
+                <span class="text-xs font-bold text-emerald-600" x-text="openPaymongo ? 'Hide ▲' : 'Configure ▼'"></span>
+            </button>
+
+            <form x-show="openPaymongo" x-cloak method="POST" action="{{ route('admin.settings.paymongo') }}" class="space-y-4 border-t border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="paymongo_secret_key" class="block text-xs font-bold uppercase tracking-wider text-slate-600">PayMongo Secret Key (sk_test_ or sk_live_)</label>
+                        <input id="paymongo_secret_key" name="paymongo_secret_key" type="password" required placeholder="sk_live_... or sk_test_..." class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="paymongo_webhook_secret" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Webhook Signing Secret <span class="font-normal text-slate-400">(optional)</span></label>
+                        <input id="paymongo_webhook_secret" name="paymongo_webhook_secret" type="password" placeholder="whsk_..." class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs text-slate-500">Webhook URL: <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-emerald-700">{{ route('webhooks.paymongo') }}</code></p>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:brightness-110">
+                        Save &amp; Activate PayMongo
+                    </button>
+                </div>
+            </form>
+        </section>
     </div>
 
     <script>

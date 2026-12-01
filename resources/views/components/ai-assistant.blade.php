@@ -243,16 +243,40 @@
                 </div>
             </div>
 
-            <!-- Elevated Neon Input Bar -->
+            <!-- Elevated Neon Input Bar with Voice-to-Book Mic -->
             <form @submit.prevent="send()" class="shrink-0 border-t border-white/10 bg-[#090516] p-3">
-                <div class="flex items-center gap-2 rounded-2xl border border-violet-400/25 bg-[#130b29] p-1.5 shadow-inner transition focus-within:border-amber-300/60 focus-within:ring-2 focus-within:ring-violet-500/30">
+                <div x-show="listening" x-cloak class="mb-2 flex items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-200">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
+                            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+                        </span>
+                        <span>🎙️ Listening… speak your route (English / Tagalog / Bisaya)</span>
+                    </span>
+                    <button type="button" @click="toggleVoice()" class="text-[10px] font-extrabold uppercase text-rose-300 hover:text-white">Stop</button>
+                </div>
+                <div class="flex items-center gap-1.5 rounded-2xl border border-violet-400/25 bg-[#130b29] p-1.5 shadow-inner transition focus-within:border-amber-300/60 focus-within:ring-2 focus-within:ring-violet-500/30">
                     <input
                         x-model="draft"
                         type="text"
                         maxlength="500"
-                        placeholder="Ask RiderHub AI about fares, rides, promos…"
+                        placeholder="Type or tap 🎙️ to voice-book…"
                         class="ai-no-dark-override w-full border-0 bg-transparent px-2.5 py-1.5 text-sm text-white placeholder:text-violet-300/45 focus:outline-none focus:ring-0"
                     >
+                    <button
+                        type="button"
+                        x-show="voiceSupported"
+                        @click="toggleVoice()"
+                        :disabled="loading"
+                        :title="listening ? 'Stop voice recording' : 'Voice Book (English / Tagalog / Bisaya)'"
+                        :class="listening
+                            ? 'bg-rose-500 text-white ring-2 ring-rose-400/60 animate-pulse'
+                            : 'bg-white/10 text-violet-200 hover:bg-violet-500/30 hover:text-amber-200'"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-40"
+                        aria-label="Voice book with microphone"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
+                    </button>
                     <button
                         type="submit"
                         :disabled="loading || !draft.trim()"
@@ -316,6 +340,9 @@
                 csrfToken: csrf,
                 open: false,
                 loading: false,
+                listening: false,
+                voiceSupported: typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
+                recognition: null,
                 draft: '',
                 topics: quickTopics || [],
                 messages: [],
@@ -393,6 +420,56 @@
                         const box = this.$refs.messages;
                         if (box) box.scrollTop = box.scrollHeight;
                     });
+                },
+                toggleVoice() {
+                    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (!SpeechRec) return;
+
+                    if (this.listening && this.recognition) {
+                        this.recognition.stop();
+                        this.listening = false;
+                        return;
+                    }
+
+                    try {
+                        const rec = new SpeechRec();
+                        rec.lang = 'fil-PH';
+                        rec.interimResults = true;
+                        rec.maxAlternatives = 1;
+                        rec.continuous = false;
+
+                        let finalTranscript = '';
+                        rec.onstart = () => {
+                            this.listening = true;
+                        };
+                        rec.onresult = (event) => {
+                            let interim = '';
+                            for (let i = event.resultIndex; i < event.results.length; i++) {
+                                const t = event.results[i][0].transcript;
+                                if (event.results[i].isFinal) {
+                                    finalTranscript += t;
+                                } else {
+                                    interim += t;
+                                }
+                            }
+                            this.draft = (finalTranscript || interim).trim();
+                        };
+                        rec.onerror = () => {
+                            this.listening = false;
+                        };
+                        rec.onend = () => {
+                            this.listening = false;
+                            const spoken = (finalTranscript || this.draft).trim();
+                            if (spoken.length >= 3 && !this.loading) {
+                                this.send(spoken);
+                            }
+                        };
+
+                        this.recognition = rec;
+                        rec.start();
+                    } catch {
+                        this.listening = false;
+                    }
                 },
                 async send(preset = null) {
                     const text = (preset ?? this.draft).trim();

@@ -872,12 +872,62 @@ class RiderHubAssistantService
         }
         $ordered = array_values($uniquePlaces);
 
+        // If fewer than 2 hardcoded places matched, extract ANY natural-language pickup & drop-off phrases
+        // (Bisaya: "naa ko sa X padulong Y", "gikan X paingon Y"; Tagalog: "nasa X papunta Y"; English: "from X to Y")
+        // and resolve them live via ArcGIS World GeocodeServer + Nominatim bounded to Misamis Oriental!
         if (count($ordered) < 2) {
+            $extracted = $this->extractRoutePhrases($rawMessage);
+            if ($extracted !== null) {
+                [$pickupQuery, $dropoffQuery] = $extracted;
+
+                // Reject known outside-Misamis-Oriental cities with a clear helpful notice
+                if (preg_match('/\b(davao|manila|cebu|makati|quezon city|iligan|butuan|surigao|zamboanga|bukidnon|malaybalay|valencia|bohol|iloilo|bacolod|baguio|palawan|gensan|general santos|cotabato|marawi|dipolog|pagadian|ozamiz|camiguin)\b/i', $pickupQuery.' '.$dropoffQuery)) {
+                    return [
+                        'reply' => "RiderHub currently operates within **Tagoloan & Misamis Oriental only** (e.g., Tagoloan, Cagayan de Oro, Villanueva, Jasaan, Opol, El Salvador, Balingasag, Gingoog). Please enter a pickup and drop-off inside Misamis Oriental and I'll compile your booking right away!",
+                        'actions' => $user?->role === 'customer'
+                            ? [['label' => 'Open Booking Map', 'url' => route('customer.bookings.create')]]
+                            : [],
+                        'suggestions' => ['Book ride from TCC to Sta. Ana', 'Book ride from Mohon to SM CDO'],
+                        'source' => 'ai_booking_compiler',
+                    ];
+                }
+
+                $resolvedPickup = $this->resolveMisOrPlace($pickupQuery, $places);
+                $resolvedDropoff = $this->resolveMisOrPlace($dropoffQuery, $places);
+
+                if ($resolvedPickup && $resolvedDropoff) {
+                    $ordered = [$resolvedPickup, $resolvedDropoff];
+                }
+            }
+        }
+
+        if (count($ordered) < 2) {
+            // If user clearly asked to book ("gusto ko mag book ug ride") without giving both places, guide them!
+            if ($this->matchesAny($text, ['gusto ko mag book', 'pa book', 'pabook', 'magbook', 'book me', 'book a ride', 'book ride', 'book delivery', 'magpadala'])) {
+                return [
+                    'reply' => "I'd love to book that for you! Just tell me your **pickup** and **drop-off** (any barangay, zone, street, or landmark in Tagoloan / Misamis Oriental), plus **Cash** or **GCash/QR Ph**.\n\n**Examples:**\n• *\"Naa ko sa Zone 1 Mohon padulong Jollibee Tagoloan\"*\n• *\"Book ride from TCC to Sta. Ana\"*\n• *\"Pa book delivery from Baluarte to SM CDO gcash\"*",
+                    'actions' => $user?->role === 'customer'
+                        ? [['label' => 'Open Booking Form', 'url' => route('customer.bookings.create')]]
+                        : [],
+                    'suggestions' => ['Book ride from TCC to Sta. Ana', 'Book ride from Mohon to SM CDO'],
+                    'source' => 'ai_booking_compiler',
+                ];
+            }
+
             return null;
         }
 
         $pickup = $ordered[0];
         $dropoff = $ordered[1];
+
+        if (strtolower($pickup['name']) === strtolower($dropoff['name'])) {
+            return [
+                'reply' => "Your pickup and drop-off appear to be the **same location** ({$pickup['name']}). Please tell me a different destination so I can calculate your fare and compile your booking!",
+                'actions' => [],
+                'suggestions' => ['Book ride from TCC to Sta. Ana', 'Book ride from Mohon to SM CDO'],
+                'source' => 'ai_booking_compiler',
+            ];
+        }
 
         $type = $this->matchesAny($text, ['delivery', 'parcel', 'package', 'padala', 'magpadala', 'box', 'documents']) ? 'delivery' : 'ride';
         $paymentMethod = $this->matchesAny($text, ['gcash', 'gotyme', 'maya', 'paymaya', 'online', 'qr', 'instapay', 'card', 'paymongo']) ? 'online' : 'cash';
@@ -945,6 +995,165 @@ class RiderHubAssistantService
             'suggestions' => ['Book ride from Mohon to SM CDO', 'Promo codes', 'Check Tagoloan weather'],
             'source' => 'ai_booking_compiler',
         ];
+    }
+
+    /**
+     * Extracts [pickupQuery, dropoffQuery] from natural English, Tagalog, or Bisaya sentences.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private function extractRoutePhrases(string $raw): ?array
+    {
+        $clean = trim(preg_replace('/\s+/', ' ', $raw) ?? '');
+        if ($clean === '') {
+            return null;
+        }
+
+        // Split on destination connectors (Bisaya, Tagalog, English, or arrow)
+        $destPattern = '/\b(?:padulong(?:\s+sa)?|paingon(?:\s+sa)?|adto(?:\s+sa)?|papunta(?:\s+sa|\s+ng)?|patungo(?:\s+sa)?|going\s+to|to)\b|→|->/i';
+        $parts = preg_split($destPattern, $clean, 2);
+        if (! is_array($parts) || count($parts) < 2) {
+            return null;
+        }
+
+        [$left, $right] = $parts;
+
+        // Extract the pickup phrase after origin markers on the left side
+        if (preg_match('/(?:from|gikan(?:\s+sa)?|mula(?:\s+sa)?|galing(?:\s+sa)?|naa\s+ko\s+sa|nasa|here\s+at|at|sa)\s+(.+)$/i', $left, $m)) {
+            $pickupRaw = $m[1];
+        } else {
+            // Strip leading booking command words
+            $pickupRaw = preg_replace('/^(?:please|pls|gusto\s+ko|want\s+to|i\s+want\s+to|can\s+you|paki|pa[\s-]?book|mag[\s-]?book|book(?:\s+me)?|ride|delivery|ug|ng|a|an|ko|ako)\s+/i', '', $left) ?? $left;
+        }
+
+        // Remove trailing filler words from pickup (e.g. "karun mag book ko ride", "now", "please")
+        $pickupClean = preg_replace('/\b(?:karun|karon|ngayon|now|today|mag\s*book.*|book\s*ko.*|pa\s*book.*|gusto\s+ko.*|ug\s+ride|ng\s+ride|ride|delivery|please|pls|po)\b.*$/i', '', $pickupRaw) ?? $pickupRaw;
+        $pickupClean = trim($pickupClean, " \t\n\r\0\x0B,.;:!?\"'");
+
+        // Remove trailing payment / filler words from drop-off
+        $dropoffClean = preg_replace('/\b(?:via|using|gamit|bayad|pay(?:ment)?|cash|cod|gcash|gotyme|maya|paymaya|online|qr(?:\s*ph)?|instapay|card|paymongo|si\s+ai.*|please|pls|po|lang|nalang|na\s+lang|thank\s*you|thanks|salamat)\b.*$/i', '', $right) ?? $right;
+        $dropoffClean = trim($dropoffClean, " \t\n\r\0\x0B,.;:!?\"'");
+
+        if (mb_strlen($pickupClean) < 2 || mb_strlen($dropoffClean) < 2) {
+            return null;
+        }
+
+        return [$pickupClean, $dropoffClean];
+    }
+
+    /**
+     * Resolves ANY location name in Tagoloan / Misamis Oriental via local dictionary + ArcGIS + Nominatim.
+     *
+     * @param  list<array{aliases: list<string>, name: string, lat: float, lng: float}>  $places
+     * @return array{name: string, lat: float, lng: float}|null
+     */
+    private function resolveMisOrPlace(string $query, array $places): ?array
+    {
+        $qLower = Str::lower(trim($query));
+        if ($qLower === '') {
+            return null;
+        }
+
+        // Tier 1: 0ms instant match against known Tagoloan / MisOr landmarks & barangays
+        foreach ($places as $place) {
+            foreach ($place['aliases'] as $alias) {
+                if ($qLower === $alias || preg_match('/\b'.preg_quote($alias, '/').'\b/i', $qLower)) {
+                    // If user gave a more specific prefix like "Zone 1 Mohon", preserve their specific label!
+                    $label = mb_strlen($query) > mb_strlen($alias) + 2
+                        ? Str::title(trim($query)).' ('.$place['name'].')'
+                        : $place['name'];
+
+                    return [
+                        'name' => Str::limit($label, 120, ''),
+                        'lat' => $place['lat'],
+                        'lng' => $place['lng'],
+                    ];
+                }
+            }
+        }
+
+        if (app()->runningUnitTests()) {
+            return null;
+        }
+
+        $bounds = config('riderhub.map.bounds', ['south' => 8.25, 'west' => 124.15, 'north' => 9.05, 'east' => 125.30]);
+        $inBounds = static fn (float $lat, float $lng): bool => $lat >= $bounds['south']
+            && $lat <= $bounds['north']
+            && $lng >= $bounds['west']
+            && $lng <= $bounds['east'];
+
+        $searchText = preg_match('/misamis oriental|tagoloan|cagayan de oro|cdo|villanueva|jasaan|opol|el salvador|balingasag|gingoog/i', $query)
+            ? $query
+            : "{$query}, Misamis Oriental, Philippines";
+
+        // Tier 2: ArcGIS World GeocodeServer (handles Philippine streets, zones, schools, malls, barangays)
+        try {
+            $arcRes = Http::timeout(4)
+                ->acceptJson()
+                ->get('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates', [
+                    'f' => 'pjson',
+                    'singleLine' => $searchText,
+                    'countryCode' => 'PHL',
+                    'searchExtent' => "{$bounds['west']},{$bounds['south']},{$bounds['east']},{$bounds['north']}",
+                    'maxLocations' => 3,
+                ]);
+
+            if ($arcRes->successful()) {
+                foreach ((array) $arcRes->json('candidates', []) as $cand) {
+                    $lat = (float) data_get($cand, 'location.y', 0);
+                    $lng = (float) data_get($cand, 'location.x', 0);
+                    $score = (float) data_get($cand, 'score', 0);
+                    $addr = trim((string) data_get($cand, 'address', ''));
+                    if ($score >= 70 && $addr !== '' && $inBounds($lat, $lng)) {
+                        $addr = preg_replace('/,\s*Northern Mindanao$/i', '', $addr) ?? $addr;
+
+                        return [
+                            'name' => Str::limit($addr, 120, ''),
+                            'lat' => round($lat, 7),
+                            'lng' => round($lng, 7),
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Fall through to Nominatim
+        }
+
+        // Tier 3: OpenStreetMap Nominatim bounded to Misamis Oriental
+        try {
+            $nomRes = Http::timeout(4)
+                ->withHeaders(['User-Agent' => 'RiderHub/1.0'])
+                ->acceptJson()
+                ->get('https://nominatim.openstreetmap.org/search', [
+                    'format' => 'jsonv2',
+                    'limit' => 2,
+                    'countrycodes' => 'ph',
+                    'bounded' => 1,
+                    'viewbox' => "{$bounds['west']},{$bounds['north']},{$bounds['east']},{$bounds['south']}",
+                    'q' => $searchText,
+                ]);
+
+            if ($nomRes->successful()) {
+                foreach ((array) $nomRes->json() as $item) {
+                    $lat = (float) ($item['lat'] ?? 0);
+                    $lng = (float) ($item['lon'] ?? 0);
+                    $display = trim((string) ($item['display_name'] ?? ''));
+                    if ($display !== '' && $inBounds($lat, $lng)) {
+                        $short = implode(', ', array_slice(array_map('trim', explode(',', $display)), 0, 3));
+
+                        return [
+                            'name' => Str::limit($short, 120, ''),
+                            'lat' => round($lat, 7),
+                            'lng' => round($lng, 7),
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Unresolvable
+        }
+
+        return null;
     }
 
     /**

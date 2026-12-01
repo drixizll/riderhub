@@ -444,6 +444,23 @@ class CustomerBookingController extends Controller
                 ->with('error', 'This booking can no longer be cancelled because a rider has already accepted it or it has been paid.');
         }
 
+        $reasonSuffix = $reason ? " Reason: {$reason}." : '';
+        $booking->customer?->notify(new \App\Notifications\RiderHubNotification(
+            "Booking #{$booking->id} Cancelled",
+            "Your {$booking->type} booking from {$booking->pickup_address} to {$booking->dropoff_address} (₱".number_format((float) $booking->fare, 2).") has been cancelled.{$reasonSuffix}",
+            route('customer.bookings.show', $booking, absolute: false),
+            'booking',
+        ));
+
+        \App\Models\User::where('role', 'admin')->each(function (\App\Models\User $admin) use ($booking, $reasonSuffix): void {
+            $admin->notify(new \App\Notifications\RiderHubNotification(
+                "Booking #{$booking->id} Cancelled",
+                "{$booking->customer?->name} cancelled {$booking->type} booking #{$booking->id} ({$booking->pickup_address} → {$booking->dropoff_address}).{$reasonSuffix}",
+                route('admin.bookings.index', ['status' => 'cancelled'], absolute: false),
+                'booking',
+            ));
+        });
+
         return redirect()->route('customer.bookings.index')->with('success', 'Booking cancelled.');
     }
 

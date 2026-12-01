@@ -294,6 +294,10 @@
 
             <!-- Elevated Neon Input Bar with Voice-to-Book Mic -->
             <form @submit.prevent="send()" class="shrink-0 border-t border-white/10 bg-[#090516] p-3">
+                <div x-show="voiceError" x-cloak class="mb-2 flex items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-200">
+                    <span x-text="voiceError"></span>
+                    <button type="button" @click="voiceError = ''" class="text-amber-300 hover:text-white">✕</button>
+                </div>
                 <div x-show="listening" x-cloak class="mb-2 flex items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-200">
                     <span class="inline-flex items-center gap-2">
                         <span class="relative flex h-2.5 w-2.5">
@@ -396,6 +400,7 @@
                 loading: false,
                 listening: false,
                 voiceLang: 'en-PH',
+                voiceError: '',
                 copiedIdx: null,
                 voiceSupported: typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
                 recognition: null,
@@ -613,60 +618,73 @@
                 },
                 toggleVoice() {
                     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-                    if (!SpeechRec) return;
+                    this.voiceError = '';
+                    if (!SpeechRec) {
+                        this.voiceError = 'Voice recognition is not supported in this browser. Please type your route below.';
+                        return;
+                    }
 
                     if (this.listening && this.recognition) {
                         clearTimeout(this.voiceSilenceTimer);
-                        this.recognition.stop();
-                        this.listening = false;
+                        try { this.recognition.stop(); } catch {}
                         return;
                     }
 
                     try {
+                        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
                         const rec = new SpeechRec();
                         rec.lang = this.voiceLang || 'en-PH';
                         rec.interimResults = true;
-                        rec.maxAlternatives = 3;
-                        rec.continuous = true;
+                        rec.maxAlternatives = 1;
+                        // iOS Safari & Android Chrome break or duplicate words when continuous=true
+                        rec.continuous = !isMobile;
 
-                        let finalTranscript = '';
+                        let latestTranscript = '';
                         let sent = false;
 
                         const armSilenceTimer = () => {
                             clearTimeout(this.voiceSilenceTimer);
                             this.voiceSilenceTimer = setTimeout(() => {
                                 if (this.listening && this.recognition) {
-                                    this.recognition.stop();
+                                    try { this.recognition.stop(); } catch {}
                                 }
                             }, 3000);
                         };
 
                         rec.onstart = () => {
                             this.listening = true;
+                            this.voiceError = '';
                             armSilenceTimer();
                         };
                         rec.onresult = (event) => {
-                            let interim = '';
-                            for (let i = event.resultIndex; i < event.results.length; i++) {
-                                const t = event.results[i][0].transcript;
-                                if (event.results[i].isFinal) {
-                                    finalTranscript += (finalTranscript ? ' ' : '') + t.trim();
-                                } else {
-                                    interim += t;
-                                }
+                            let combined = '';
+                            for (let i = 0; i < event.results.length; i++) {
+                                const seg = event.results[i]?.[0]?.transcript || '';
+                                if (seg) combined += (combined ? ' ' : '') + seg.trim();
                             }
-                            this.draft = this.normalizeVoiceTranscript((finalTranscript + (interim ? ' ' + interim : '')).trim());
+                            latestTranscript = this.normalizeVoiceTranscript(combined);
+                            if (latestTranscript) {
+                                this.draft = latestTranscript;
+                            }
                             armSilenceTimer();
                         };
-                        rec.onerror = () => {
+                        rec.onerror = (event) => {
                             clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
+                            const code = event?.error || '';
+                            if (code === 'not-allowed' || code === 'service-not-allowed') {
+                                this.voiceError = 'Microphone permission blocked. Allow Mic in Safari/Chrome settings and try again.';
+                            } else if (code === 'no-speech') {
+                                this.voiceError = 'No speech detected. Tap the mic and speak clearly.';
+                            } else if (code && code !== 'aborted') {
+                                this.voiceError = 'Voice capture paused (' + code + '). Tap the mic to try again.';
+                            }
                         };
                         rec.onend = () => {
                             clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
-                            const spoken = this.normalizeVoiceTranscript((finalTranscript || this.draft).trim());
-                            if (!sent && spoken.length >= 3 && !this.loading) {
+                            const spoken = this.normalizeVoiceTranscript((latestTranscript || this.draft).trim());
+                            if (!sent && spoken.length >= 2 && !this.loading) {
                                 sent = true;
                                 this.send(spoken);
                             }
@@ -677,6 +695,7 @@
                     } catch {
                         clearTimeout(this.voiceSilenceTimer);
                         this.listening = false;
+                        this.voiceError = 'Could not start microphone. Please allow Mic permission in browser settings.';
                     }
                 },
                 async send(preset = null) {

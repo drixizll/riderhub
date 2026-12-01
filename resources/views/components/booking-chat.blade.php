@@ -470,7 +470,11 @@
                 }
                 try {
                     voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
+                    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+                    const preferredMimes = isIOS
+                        ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']
+                        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+                    const mimeType = preferredMimes
                         .find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
                     mediaRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType }) : new MediaRecorder(voiceStream);
                     voiceChunks = [];
@@ -483,10 +487,10 @@
 
                     mediaRecorder.onstop = async () => {
                         const sendNow = shouldSendVoice;
-                        const recMime = mediaRecorder?.mimeType || mimeType || 'audio/webm';
+                        const recMime = mediaRecorder?.mimeType || mimeType || (isIOS ? 'audio/mp4' : 'audio/webm');
                         const blob = new Blob(voiceChunks, { type: recMime });
                         stopVoiceUi();
-                        if (!sendNow || blob.size < 200) return;
+                        if (!sendNow || blob.size < 100) return;
 
                         const ext = recMime.includes('mp4') ? 'm4a' : (recMime.includes('ogg') ? 'ogg' : 'webm');
                         const formData = new FormData();
@@ -511,7 +515,7 @@
                         }
                     };
 
-                    mediaRecorder.start();
+                    mediaRecorder.start(250);
                     if (voiceBar) {
                         voiceBar.classList.remove('hidden');
                         voiceBar.classList.add('flex');

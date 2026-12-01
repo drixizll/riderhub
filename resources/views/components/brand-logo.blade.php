@@ -23,5 +23,12 @@
             </g>
         </svg>
     </span>
-    <span class="{{ $text }} font-extrabold tracking-tight text-slate-900">Rider<span class="riderhub-brand-shimmer">Hub</span></span>
+    <span class="{{ $text }} riderhub-wordmark inline-flex items-baseline font-extrabold tracking-tight text-slate-900" aria-label="RiderHub">
+        @foreach (['R', 'i', 'd', 'e', 'r'] as $i => $ch)
+            <span class="riderhub-ch" style="--i: {{ $i }};">{{ $ch }}</span>
+        @endforeach
+        @foreach (['H', 'u', 'b'] as $j => $ch)
+            <span class="riderhub-ch riderhub-brand-shimmer" style="--i: {{ $j + 5 }};">{{ $ch }}</span>
+        @endforeach
+    </span>
 </span>

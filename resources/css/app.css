@@ -487,6 +487,33 @@ html[data-theme="dark"] .sidebar-aurora-led::after {
     100% { background-position: 200% 50%; }
 }
 
+/* CapCut-style kinetic letter-by-letter wave + glow every 7 seconds */
+@keyframes riderhub-capcut-wave {
+    0%, 74%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: drop-shadow(0 0 0 transparent);
+    }
+    79% {
+        transform: translate3d(0, -4px, 0) scale(1.12);
+        filter: drop-shadow(0 0 10px rgb(139 92 246 / 0.85));
+    }
+    85% {
+        transform: translate3d(0, 1px, 0) scale(0.97);
+        filter: drop-shadow(0 0 4px rgb(139 92 246 / 0.35));
+    }
+    90% {
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: drop-shadow(0 0 0 transparent);
+    }
+}
+
+.riderhub-ch {
+    display: inline-block;
+    animation: riderhub-capcut-wave 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: calc(var(--i, 0) * 75ms);
+    will-change: transform;
+}
+
 .riderhub-logo-pin {
     animation: riderhub-pin-glide 2.8s ease-in-out infinite;
     transform-origin: center;

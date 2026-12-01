@@ -82,6 +82,21 @@
         </div>
     </div>
 
+    <!-- Voice Recording Live Bar -->
+    <div data-voice-bar class="hidden items-center justify-between gap-2 border-t border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-800">
+        <div class="flex items-center gap-2">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
+                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-600"></span>
+            </span>
+            <span>🎙️ Recording voice… <span data-voice-timer class="font-mono">0:00</span></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button type="button" data-voice-cancel class="rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button type="button" data-voice-send class="rounded-lg bg-rose-600 px-3 py-1 text-xs font-extrabold text-white shadow-xs hover:bg-rose-700">Send Voice ▶</button>
+        </div>
+    </div>
+
     <form data-chat-form class="flex items-center gap-1.5 bg-white p-3 sm:gap-2 sm:p-3.5">
         <input type="file" data-chat-file accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
         <button
@@ -92,6 +107,15 @@
             aria-label="Attach photo"
         >
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75 7.409 10.59a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Z" /></svg>
+        </button>
+        <button
+            type="button"
+            data-voice-toggle
+            title="Tap to record voice message"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            aria-label="Record voice message"
+        >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
         </button>
         <button
             type="button"
@@ -251,6 +275,22 @@
                     bubble.appendChild(link);
                 }
 
+                if (m.audio_url) {
+                    const voiceWrap = document.createElement('div');
+                    voiceWrap.className = 'flex flex-col gap-1';
+                    const label = document.createElement('span');
+                    label.className = `text-[10px] font-bold uppercase tracking-wider ${m.is_mine ? 'text-indigo-100' : 'text-indigo-600'}`;
+                    label.textContent = '🎙️ Voice message';
+                    const audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.preload = 'metadata';
+                    audio.src = m.audio_url;
+                    audio.className = 'h-9 w-52 max-w-full rounded-lg';
+                    voiceWrap.appendChild(label);
+                    voiceWrap.appendChild(audio);
+                    bubble.appendChild(voiceWrap);
+                }
+
                 if (m.body) {
                     const textNode = document.createElement('p');
                     textNode.className = 'whitespace-pre-wrap break-words';
@@ -390,6 +430,128 @@
 
             root.querySelectorAll('[data-quick-reply]').forEach((btn) => {
                 btn.addEventListener('click', () => sendBody(btn.dataset.quickReply));
+            });
+
+            // Tap-to-record Voice Messages (MediaRecorder → webm/mp4/ogg)
+            const voiceToggle = root.querySelector('[data-voice-toggle]');
+            const voiceBar = root.querySelector('[data-voice-bar]');
+            const voiceTimerEl = root.querySelector('[data-voice-timer]');
+            const voiceCancel = root.querySelector('[data-voice-cancel]');
+            const voiceSend = root.querySelector('[data-voice-send]');
+            let mediaRecorder = null;
+            let voiceChunks = [];
+            let voiceStream = null;
+            let voiceTimer = null;
+            let voiceSeconds = 0;
+            let shouldSendVoice = false;
+
+            const stopVoiceUi = () => {
+                if (voiceTimer) {
+                    clearInterval(voiceTimer);
+                    voiceTimer = null;
+                }
+                if (voiceStream) {
+                    voiceStream.getTracks().forEach((t) => t.stop());
+                    voiceStream = null;
+                }
+                if (voiceBar) {
+                    voiceBar.classList.add('hidden');
+                    voiceBar.classList.remove('flex');
+                }
+                if (voiceToggle) {
+                    voiceToggle.classList.remove('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
+                }
+            };
+
+            const startRecording = async () => {
+                if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    alert('Voice recording is not supported on this browser/device.');
+                    return;
+                }
+                try {
+                    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
+                        .find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+                    mediaRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType }) : new MediaRecorder(voiceStream);
+                    voiceChunks = [];
+                    voiceSeconds = 0;
+                    shouldSendVoice = false;
+
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) voiceChunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const sendNow = shouldSendVoice;
+                        const recMime = mediaRecorder?.mimeType || mimeType || 'audio/webm';
+                        const blob = new Blob(voiceChunks, { type: recMime });
+                        stopVoiceUi();
+                        if (!sendNow || blob.size < 200) return;
+
+                        const ext = recMime.includes('mp4') ? 'm4a' : (recMime.includes('ogg') ? 'ogg' : 'webm');
+                        const formData = new FormData();
+                        formData.append('audio', blob, `voice-${Date.now()}.${ext}`);
+
+                        submitBtn.disabled = true;
+                        try {
+                            const res = await fetch(sendUrl, {
+                                method: 'POST',
+                                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                                body: formData,
+                            });
+                            if (res.ok) {
+                                const data = await res.json();
+                                if (data.message) {
+                                    appendMessage(data.message);
+                                    updateReceipts();
+                                }
+                            }
+                        } finally {
+                            submitBtn.disabled = false;
+                        }
+                    };
+
+                    mediaRecorder.start();
+                    if (voiceBar) {
+                        voiceBar.classList.remove('hidden');
+                        voiceBar.classList.add('flex');
+                    }
+                    if (voiceToggle) {
+                        voiceToggle.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
+                    }
+                    if (voiceTimerEl) voiceTimerEl.textContent = '0:00';
+                    voiceTimer = setInterval(() => {
+                        voiceSeconds += 1;
+                        const m = Math.floor(voiceSeconds / 60);
+                        const s = String(voiceSeconds % 60).padStart(2, '0');
+                        if (voiceTimerEl) voiceTimerEl.textContent = `${m}:${s}`;
+                        if (voiceSeconds >= 60 && mediaRecorder?.state === 'recording') {
+                            shouldSendVoice = true;
+                            mediaRecorder.stop();
+                        }
+                    }, 1000);
+                } catch {
+                    stopVoiceUi();
+                    alert('Please allow microphone permission to record a voice message.');
+                }
+            };
+
+            voiceToggle?.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    shouldSendVoice = true;
+                    mediaRecorder.stop();
+                } else {
+                    startRecording();
+                }
+            });
+            voiceCancel?.addEventListener('click', () => {
+                shouldSendVoice = false;
+                if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+                else stopVoiceUi();
+            });
+            voiceSend?.addEventListener('click', () => {
+                shouldSendVoice = true;
+                if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
             });
 
             poll();

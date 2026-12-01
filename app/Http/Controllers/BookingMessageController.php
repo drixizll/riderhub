@@ -85,10 +85,12 @@ class BookingMessageController extends Controller
         $validated = $request->validate([
             'body' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp,gif', 'max:5120'],
+            'audio' => ['nullable', 'file', 'max:5120'],
         ]);
 
         $body = trim((string) ($validated['body'] ?? ''));
         $imagePath = null;
+        $audioPath = null;
 
         if ($request->hasFile('image')) {
             $stored = $request->file('image')->store('chat-attachments', 'public');
@@ -97,8 +99,22 @@ class BookingMessageController extends Controller
             }
         }
 
-        if ($body === '' && $imagePath === null) {
-            return response()->json(['message' => 'Please enter a message or attach a photo.'], 422);
+        if ($request->hasFile('audio')) {
+            $audioFile = $request->file('audio');
+            $mime = Str::lower((string) $audioFile->getMimeType());
+            $ext = Str::lower((string) $audioFile->getClientOriginalExtension());
+            $allowedExt = ['webm', 'ogg', 'mp4', 'm4a', 'wav', 'mp3', 'aac'];
+            if (! str_starts_with($mime, 'audio/') && ! str_starts_with($mime, 'video/webm') && ! in_array($ext, $allowedExt, true)) {
+                return response()->json(['message' => 'Unsupported audio format.'], 422);
+            }
+            $storedAudio = $audioFile->store('chat-voice', 'public');
+            if ($storedAudio !== false) {
+                $audioPath = $storedAudio;
+            }
+        }
+
+        if ($body === '' && $imagePath === null && $audioPath === null) {
+            return response()->json(['message' => 'Please enter a message, attach a photo, or record a voice message.'], 422);
         }
 
         User::whereKey($user->id)->update(['last_seen_at' => now()]);
@@ -108,6 +124,7 @@ class BookingMessageController extends Controller
             'sender_id' => $user->id,
             'body' => $body,
             'image_path' => $imagePath,
+            'audio_path' => $audioPath,
         ]);
 
         $msg->load('sender:id,name,role,profile_photo_path,updated_at');
@@ -135,6 +152,35 @@ class BookingMessageController extends Controller
         ]);
     }
 
+    public function showAudio(Request $request, Booking $booking, BookingMessage $message): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $this->canAccess($user->id, $user->role, $booking) || $message->booking_id !== $booking->id) {
+            abort(403);
+        }
+
+        if (! $message->audio_path || ! Storage::disk('public')->exists($message->audio_path)) {
+            abort(404);
+        }
+
+        $ext = strtolower(pathinfo($message->audio_path, PATHINFO_EXTENSION));
+        $mime = match ($ext) {
+            'mp4', 'm4a' => 'audio/mp4',
+            'ogg' => 'audio/ogg',
+            'wav' => 'audio/wav',
+            'mp3' => 'audio/mpeg',
+            default => 'audio/webm',
+        };
+
+        return Storage::disk('public')->response($message->audio_path, null, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'private, max-age=86400',
+            'Accept-Ranges' => 'bytes',
+        ]);
+    }
+
     private function serializeMessage(BookingMessage $msg, int $viewerId): array
     {
         $sender = $msg->sender;
@@ -154,6 +200,9 @@ class BookingMessageController extends Controller
             'body' => $msg->body,
             'image_url' => $msg->image_path
                 ? route('bookings.messages.image', ['booking' => $msg->booking_id, 'message' => $msg->id])
+                : null,
+            'audio_url' => $msg->audio_path
+                ? route('bookings.messages.audio', ['booking' => $msg->booking_id, 'message' => $msg->id])
                 : null,
             'time' => $msg->created_at?->timezone('Asia/Manila')->format('g:i A') ?? '',
         ];

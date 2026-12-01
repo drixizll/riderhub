@@ -15,6 +15,7 @@ class BookingMessage extends Model
         'sender_id',
         'body',
         'image_path',
+        'audio_path',
         'read_at',
     ];
 

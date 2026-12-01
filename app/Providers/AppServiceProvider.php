@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
             // Auto-ensure new columns exist on production SQLite/MySQL without needing manual remote terminal access
             try {
-                if (! Cache::get('riderhub_schema_v14_ready')) {
+                if (! Cache::get('riderhub_schema_v15_ready')) {
                     if (Schema::hasTable('users')) {
                         Schema::table('users', function (Blueprint $table): void {
                             if (! Schema::hasColumn('users', 'api_token')) {
@@ -133,6 +133,7 @@ class AppServiceProvider extends ServiceProvider
                             $table->foreignId('sender_id')->constrained('users')->cascadeOnDelete();
                             $table->text('body');
                             $table->string('image_path', 255)->nullable();
+                            $table->string('audio_path', 255)->nullable();
                             $table->timestamp('read_at')->nullable();
                             $table->timestamps();
                             $table->index(['booking_id', 'id']);
@@ -145,10 +146,13 @@ class AppServiceProvider extends ServiceProvider
                             if (! Schema::hasColumn('booking_messages', 'image_path')) {
                                 $table->string('image_path', 255)->nullable();
                             }
+                            if (! Schema::hasColumn('booking_messages', 'audio_path')) {
+                                $table->string('audio_path', 255)->nullable();
+                            }
                         });
                     }
 
-                    Cache::put('riderhub_schema_v14_ready', true, now()->addDays(7));
+                    Cache::put('riderhub_schema_v15_ready', true, now()->addDays(7));
                 }
 
                 // Auto-purge Recycle Bin bookings older than 30 days (runs every 6 hours)

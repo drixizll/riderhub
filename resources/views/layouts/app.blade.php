@@ -115,6 +115,60 @@
 
         <x-confirm-modal />
         <x-ai-assistant />
+        <script>
+            // Subtle Native-Style Tactile UI SFX Engine (Web Audio API, 0ms latency)
+            (() => {
+                let audioCtx = null;
+                const getCtx = () => {
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) audioCtx = new Ctx();
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    return audioCtx;
+                };
+
+                const playTone = (freqs, duration = 0.055, vol = 0.032, type = 'sine') => {
+                    if (localStorage.getItem('riderhub_sfx') === 'off') return;
+                    const ctx = getCtx();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    freqs.forEach((f, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type;
+                        const t = now + idx * (duration * 0.72);
+                        osc.frequency.setValueAtTime(f, t);
+                        gain.gain.setValueAtTime(0.0001, t);
+                        gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + duration + 0.01);
+                    });
+                };
+
+                document.addEventListener('pointerdown', (e) => {
+                    const target = e.target?.closest?.('button, a, [role="button"]');
+                    if (!target || target.disabled) return;
+                    const cls = String(target.className || '');
+                    const label = (target.textContent || target.getAttribute('aria-label') || '').toLowerCase();
+
+                    if (/\b(rose|red|danger)\b/.test(cls) || /\b(cancel|delete|suspend|report|log out|logout|stop)\b/.test(label)) {
+                        playTone([340, 250], 0.06, 0.035, 'triangle');
+                    } else if (target.type === 'submit' || /\b(confirm|book|accept|complete|save|pay|send)\b/.test(label)) {
+                        playTone([540, 760], 0.055, 0.038, 'sine');
+                    } else if (/\b(mic|voice|ai|concierge)\b/.test(label)) {
+                        playTone([620, 880], 0.05, 0.034, 'sine');
+                    } else {
+                        playTone([680], 0.035, 0.024, 'sine');
+                    }
+                }, { passive: true });
+            })();
+        </script>
         @auth
             <script>
                 (() => {

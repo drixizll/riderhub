@@ -514,6 +514,34 @@ html[data-theme="dark"] .sidebar-aurora-led::after {
     will-change: transform;
 }
 
+/* Signature Navbar Mini-Motorcycle cruising from RiderHub logo to Profile Avatar */
+@keyframes riderhub-nav-moto {
+    0%, 10% {
+        transform: translate3d(130px, 0, 0) scale(0.92);
+        opacity: 0;
+    }
+    16% {
+        opacity: 0.92;
+    }
+    76% {
+        opacity: 0.92;
+    }
+    84%, 100% {
+        transform: translate3d(calc(100vw - 95px), 0, 0) scale(0.95);
+        opacity: 0;
+    }
+}
+
+.nav-moto-cruiser {
+    animation: riderhub-nav-moto 11s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    will-change: transform, opacity;
+}
+
+html[data-theme="dark"] .nav-moto-cruiser svg {
+    color: #c4b5fd;
+    filter: drop-shadow(0 0 8px rgb(167 139 250 / 0.9));
+}
+
 .riderhub-logo-pin {
     animation: riderhub-pin-glide 2.8s ease-in-out infinite;
     transform-origin: center;

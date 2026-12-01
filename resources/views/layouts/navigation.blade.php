@@ -14,6 +14,19 @@
 @endphp
 
 <header class="nav-aurora-led sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <!-- Signature Mini-Motorcycle cruising smoothly from RiderHub logo to User Profile -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0.5 z-10 hidden overflow-hidden sm:block" aria-hidden="true">
+        <div class="nav-moto-cruiser inline-flex items-center gap-1">
+            <span class="h-[2px] w-7 rounded-full bg-gradient-to-r from-transparent via-violet-400/70 to-indigo-500"></span>
+            <svg class="h-4 w-5 text-indigo-500 drop-shadow-[0_0_6px_rgba(124,58,237,0.75)]" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6.5" cy="14.5" r="3" />
+                <circle cx="21.5" cy="14.5" r="3" />
+                <path d="M9.5 14.5h6.5l3-6h-5.5l-2.5 3.5H8.5" />
+                <path d="M16 5.5h3.5l2 3" />
+                <path d="M12.5 8.5 14.5 5.5" />
+            </svg>
+        </div>
+    </div>
     <div class="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
             <button @click="sidebarOpen = !sidebarOpen"

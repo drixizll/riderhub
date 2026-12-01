@@ -438,4 +438,78 @@ class AdminDashboardController extends Controller
         return redirect()->route('admin.dashboard')
             ->with('success', "PayMongo credentials saved & encrypted ({$modeLabel})! GCash, GoTyme (QR Ph / InstaPay), Maya & Card checkout are active.");
     }
+
+    public function database(Request $request): View
+    {
+        $allowedTables = [
+            'users',
+            'bookings',
+            'payments',
+            'booking_messages',
+            'rider_locations',
+            'booking_ratings',
+            'notifications',
+            'admin_activity_logs',
+            'platform_settings',
+        ];
+
+        $tables = [];
+        $totalRecords = 0;
+        foreach ($allowedTables as $tbl) {
+            if (\Illuminate\Support\Facades\Schema::hasTable($tbl)) {
+                $count = (int) \Illuminate\Support\Facades\DB::table($tbl)->count();
+                $tables[$tbl] = $count;
+                $totalRecords += $count;
+            }
+        }
+
+        $requested = (string) $request->query('table', 'bookings');
+        $activeTable = array_key_exists($requested, $tables)
+            ? $requested
+            : (array_key_first($tables) ?? 'users');
+
+        $columns = \Illuminate\Support\Facades\Schema::hasTable($activeTable)
+            ? \Illuminate\Support\Facades\Schema::getColumnListing($activeTable)
+            : [];
+
+        $maskedColumns = ['password', 'remember_token', 'api_token'];
+        $rows = [];
+
+        if ($activeTable !== '' && \Illuminate\Support\Facades\Schema::hasTable($activeTable)) {
+            $orderCol = in_array('id', $columns, true)
+                ? 'id'
+                : (in_array('created_at', $columns, true) ? 'created_at' : ($columns[0] ?? null));
+
+            $query = \Illuminate\Support\Facades\DB::table($activeTable);
+            if ($orderCol) {
+                $query->orderByDesc($orderCol);
+            }
+
+            $rows = $query->limit(50)->get()->map(function (object $row) use ($activeTable, $maskedColumns): array {
+                $arr = (array) $row;
+                foreach ($maskedColumns as $secretCol) {
+                    if (array_key_exists($secretCol, $arr) && $arr[$secretCol] !== null && $arr[$secretCol] !== '') {
+                        $arr[$secretCol] = '•••••••• (hashed/masked)';
+                    }
+                }
+                if ($activeTable === 'platform_settings' && array_key_exists('value', $arr) && $arr['value'] !== null) {
+                    $arr['value'] = '🔒 Encrypted (AES-256-CBC)';
+                }
+
+                return $arr;
+            })->all();
+        }
+
+        $connection = \Illuminate\Support\Facades\DB::connection();
+
+        return view('admin.database', [
+            'tables' => $tables,
+            'activeTable' => $activeTable,
+            'columns' => $columns,
+            'rows' => $rows,
+            'totalRecords' => $totalRecords,
+            'driver' => $connection->getDriverName(),
+            'databaseName' => basename((string) $connection->getDatabaseName()),
+        ]);
+    }
 }

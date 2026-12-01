@@ -10,7 +10,7 @@
     $navigation = match ($role) {
         'customer' => [
             ['label' => 'Overview', 'route' => 'customer.dashboard', 'active' => 'customer.dashboard', 'icon' => 'home'],
-            ['label' => 'My bookings', 'route' => 'customer.bookings.index', 'active' => 'customer.bookings.*', 'icon' => 'clipboard', 'badge' => Auth::user()->bookings()->where('status', 'pending')->count()],
+            ['label' => 'My bookings', 'route' => 'customer.bookings.index', 'active' => ['customer.bookings.index', 'customer.bookings.show'], 'icon' => 'clipboard', 'badge' => Auth::user()->bookings()->where('status', 'pending')->count()],
             ['label' => 'Book a ride', 'route' => 'customer.bookings.create', 'active' => 'customer.bookings.create', 'icon' => 'plus'],
         ],
         'rider' => [
@@ -104,6 +104,13 @@
             </p>
             <div class="mt-3 space-y-1.5">
                 @if ($role === 'admin')
+                    <a href="{{ route('admin.database.index') }}" title="Live Database Viewer"
+                       class="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-violet-50/70 hover:text-violet-700 active:scale-[0.98]">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 transition group-hover:scale-105 group-hover:bg-violet-600 group-hover:text-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" /></svg>
+                        </span>
+                        <span class="whitespace-nowrap transition-all duration-200" :class="sidebarHover || sidebarOpen ? 'opacity-100 translate-x-0' : 'lg:opacity-0 lg:-translate-x-2 lg:pointer-events-none'">Live Database</span>
+                    </a>
                     <a href="{{ route('admin.bookings.export.pdf') }}" target="_blank" title="Export PDF Report"
                        class="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-indigo-50/70 hover:text-indigo-700 active:scale-[0.98]">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:scale-105 group-hover:bg-indigo-600 group-hover:text-white">

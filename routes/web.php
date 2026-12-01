@@ -81,6 +81,7 @@ Route::middleware(['auth', 'verified', 'role:rider'])->prefix('rider')->name('ri
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/database', [AdminDashboardController::class, 'database'])->name('database.index');
     Route::get('/fleet/live', [AdminDashboardController::class, 'liveFleet'])->name('fleet.live');
     Route::post('/reset-test-data', [AdminDashboardController::class, 'resetTestData'])->middleware('throttle:5,1')->name('reset-test-data');
     Route::post('/settings/google-oauth', [AdminDashboardController::class, 'saveGoogleOAuth'])->middleware('throttle:10,1')->name('settings.google-oauth');

@@ -301,7 +301,10 @@
                 <h2 class="font-bold text-slate-950">People directory</h2>
                 <p class="mt-1 text-sm text-slate-500">Search registered customers, riders, and administrator accounts.</p>
             </div>
-            <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Browse people</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.database.index') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">🗄️ Live Database</a>
+                <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Browse people</a>
+            </div>
         </section>
 
         <!-- Encrypted Google OAuth 2.0 Settings -->

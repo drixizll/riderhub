@@ -138,7 +138,7 @@
         }, { passive: true });
 
         document.addEventListener('pointerdown', (e) => {
-            const weatherEl = e.target?.closest?.('[data-weather-widget], [aria-label*="Weather"], [title*="Weather"]');
+            const weatherEl = e.target?.closest?.('[data-weather-widget], [aria-label*="weather" i], [title*="weather" i]');
             if (weatherEl) {
                 playWeatherSfx(weatherEl.textContent || '');
                 return;

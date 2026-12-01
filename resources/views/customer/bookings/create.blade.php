@@ -11,9 +11,12 @@
         </div>
     </x-slot>
 
-    <div class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-6 text-indigo-900">
-            Select your service and mark pickup and drop-off points on the map. You can drag either pin to fine-tune the location.
+    <div class="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs leading-5 text-indigo-900 sm:text-sm">
+            <span>Select your service and mark pickup &amp; drop-off points on the map, or drag either pin to fine-tune.</span>
+            <button type="button" onclick="window.dispatchEvent(new CustomEvent('riderhub-open-ai'))" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:brightness-110">
+                🎙️ Voice / AI Auto-Book
+            </button>
         </div>
 
         <!-- Dismissible Service Area Limitation Toast / Banner -->
@@ -85,7 +88,7 @@
                         <button type="button" data-quick-pin='{"name":"Balingasag, Misamis Oriental","lat":8.7436,"lng":124.7764}' class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Balingasag</button>
                         <button type="button" data-quick-pin='{"name":"Gingoog City, Misamis Oriental","lat":8.8211,"lng":125.1003}' class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Gingoog</button>
                     </div>
-                    <div id="booking-map" class="h-72 w-full bg-slate-100 sm:h-96" aria-label="Interactive pickup and drop-off map for Misamis Oriental"></div>
+                    <div id="booking-map" class="h-64 w-full bg-slate-100 sm:h-80" aria-label="Interactive pickup and drop-off map for Misamis Oriental"></div>
                     <div class="flex flex-col gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                         <span>Map data &copy; OpenStreetMap contributors</span>
                         <button type="button" id="use-current-location" class="inline-flex items-center gap-1.5 self-start font-bold text-indigo-600 hover:text-indigo-800 sm:self-auto">
@@ -260,6 +263,49 @@
                         <p data-coordinates="dropoff" class="mt-3 text-xs text-slate-400"></p>
                     </article>
                 </div>
+
+                <!-- Saved Favorite Places Quick-Fill (neatly docked under Pickup & Drop-off) -->
+                <section
+                    x-data="{
+                        target: 'pickup',
+                        places: [
+                            { icon: '🏠', label: 'Home (Baluarte)', address: 'Baluarte, Tagoloan, Misamis Oriental', lat: 8.5450, lng: 124.7640 },
+                            { icon: '🎓', label: 'School (TCC)', address: 'Tagoloan Community College (TCC), Baluarte, Tagoloan', lat: 8.5389, lng: 124.7568 },
+                            { icon: '🏛️', label: 'Tagoloan Plaza', address: 'Poblacion, Tagoloan, Misamis Oriental', lat: 8.5378, lng: 124.7536 },
+                            { icon: '🏢', label: 'Work (SM CDO)', address: 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', lat: 8.4856, lng: 124.6565 },
+                        ],
+                        applyPlace(p) {
+                            window.dispatchEvent(new CustomEvent('riderhub-set-point', {
+                                detail: {
+                                    name: this.target,
+                                    lat: p.lat,
+                                    lng: p.lng,
+                                    address: p.address,
+                                },
+                            }));
+                            if (this.target === 'pickup') {
+                                this.target = 'dropoff';
+                            }
+                        }
+                    }"
+                    class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-white to-violet-50/50 p-4 shadow-sm"
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">📍 Saved Favorite Places</p>
+                        <div class="inline-flex rounded-xl border border-indigo-200 bg-white p-0.5 text-[11px] font-bold">
+                            <button type="button" @click="target = 'pickup'" :class="target === 'pickup' ? 'bg-indigo-600 text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1 transition">Fill Pickup</button>
+                            <button type="button" @click="target = 'dropoff'" :class="target === 'dropoff' ? 'bg-amber-500 text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1 transition">Fill Drop-off</button>
+                        </div>
+                    </div>
+                    <div class="mt-2.5 flex flex-wrap gap-2">
+                        <template x-for="place in places" :key="place.label">
+                            <button type="button" @click="applyPlace(place)" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-400 hover:text-indigo-700">
+                                <span x-text="place.icon"></span>
+                                <span x-text="place.label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </section>
                 </div>
 
                 <div class="space-y-5">
@@ -344,7 +390,7 @@
                         </div>
                     </section>
 
-                    <section class="card-interactive rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6">
+                    <section class="card-interactive rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50/40 to-violet-50/50 p-5 shadow-md shadow-indigo-950/5 sm:p-6">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-2">
@@ -354,67 +400,24 @@
                                 <p id="fare-distance-meta" class="mt-1 text-xs font-medium text-slate-500">Updates automatically as you pick locations</p>
                             </div>
                             <div class="text-right">
-                                <p id="fare-estimate" class="text-2xl font-extrabold text-indigo-700 transition-transform duration-200">₱—</p>
+                                <p id="fare-estimate" class="text-3xl font-black tracking-tight text-indigo-700 transition-transform duration-200">₱—</p>
                                 <p id="fare-promo-meta" class="hidden text-[11px] font-bold text-emerald-600"></p>
                             </div>
                         </div>
-                        <p class="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Final fare is calculated automatically from your pinned pickup and drop-off coordinates.</p>
+                        <p class="mt-3 border-t border-indigo-100/80 pt-3 text-xs leading-5 text-slate-500">Final fare is calculated automatically from your pinned pickup and drop-off coordinates.</p>
+
+                        <div class="mt-4 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center">
+                            <a href="{{ route('customer.bookings.index') }}" class="inline-flex justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</a>
+                            <button type="submit" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                Confirm booking
+                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.69L10.22 5.03a.75.75 0 1 1 1.06-1.06l5.5 5.5a.75.75 0 0 1 0 1.06l-5.5 5.5a.75.75 0 1 1-1.06-1.06l4.22-4.22H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" /></svg>
+                            </button>
+                        </div>
                     </section>
 
                     <x-weather-widget title="Tagoloan Weather Advisory" :lat="old('pickup_lat', $mapConfig['default_pickup']['lat'] ?? 8.5378)" :lng="old('pickup_lng', $mapConfig['default_pickup']['lng'] ?? 124.7536)" />
                 </div>
             </section>
-
-            <!-- Saved Favorite Places Quick-Fill -->
-            <section
-                x-data="{
-                    target: 'pickup',
-                    places: [
-                        { icon: '🏠', label: 'Home (Baluarte)', address: 'Baluarte, Tagoloan, Misamis Oriental', lat: 8.5450, lng: 124.7640 },
-                        { icon: '🎓', label: 'School (TCC)', address: 'Tagoloan Community College, Tagoloan, Misamis Oriental', lat: 8.5389, lng: 124.7568 },
-                        { icon: '🏛️', label: 'Tagoloan Plaza', address: 'Poblacion, Tagoloan, Misamis Oriental', lat: 8.5378, lng: 124.7536 },
-                        { icon: '🏢', label: 'Work (SM CDO)', address: 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', lat: 8.4856, lng: 124.6565 },
-                    ],
-                    applyPlace(p) {
-                        window.dispatchEvent(new CustomEvent('riderhub-set-point', {
-                            detail: {
-                                name: this.target,
-                                lat: p.lat,
-                                lng: p.lng,
-                                address: p.address,
-                            },
-                        }));
-                        if (this.target === 'pickup') {
-                            this.target = 'dropoff';
-                        }
-                    }
-                }"
-                class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 shadow-xs"
-            >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">📍 Saved Favorite Places</p>
-                    <div class="inline-flex rounded-xl border border-indigo-200 bg-white p-0.5 text-[11px] font-bold">
-                        <button type="button" @click="target = 'pickup'" :class="target === 'pickup' ? 'bg-indigo-600 text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1 transition">Fill Pickup</button>
-                        <button type="button" @click="target = 'dropoff'" :class="target === 'dropoff' ? 'bg-amber-500 text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1 transition">Fill Drop-off</button>
-                    </div>
-                </div>
-                <div class="mt-2.5 flex flex-wrap gap-2">
-                    <template x-for="place in places" :key="place.label">
-                        <button type="button" @click="applyPlace(place)" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-400 hover:text-indigo-700">
-                            <span x-text="place.icon"></span>
-                            <span x-text="place.label"></span>
-                        </button>
-                    </template>
-                </div>
-            </section>
-
-            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <a href="{{ route('customer.bookings.index') }}" class="inline-flex justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</a>
-                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                    Confirm booking
-                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.69L10.22 5.03a.75.75 0 1 1 1.06-1.06l5.5 5.5a.75.75 0 0 1 0 1.06l-5.5 5.5a.75.75 0 1 1-1.06-1.06l4.22-4.22H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" /></svg>
-                </button>
-            </div>
             <datalist id="tagoloan-places">
                 <option value="Poblacion, Tagoloan, Misamis Oriental"></option>
                 <option value="Baluarte, Tagoloan, Misamis Oriental"></option>

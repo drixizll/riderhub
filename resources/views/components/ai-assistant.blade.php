@@ -304,7 +304,7 @@
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"></span>
                         </span>
-                        <span>🎙️ Listening (<span x-text="voiceLang"></span>)… 3s pause = send</span>
+                        <span>🎙️ Listening (<span x-text="voiceLang"></span>)… tap Send when done</span>
                     </span>
                     <div class="flex shrink-0 items-center gap-1">
                         <button type="button" @click="voiceLang = voiceLang === 'en-PH' ? 'fil-PH' : 'en-PH'; toggleVoice(); setTimeout(() => toggleVoice(), 120);" class="rounded-lg border border-white/20 bg-white/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-amber-200 hover:bg-white/20" title="Switch voice language" x-text="voiceLang === 'en-PH' ? 'EN/TAG' : 'FIL/BIS'"></button>
@@ -640,21 +640,25 @@
                         rec.continuous = !isMobile;
 
                         let latestTranscript = '';
+                        let hasSpoken = false;
+                        let userStopped = false;
                         let sent = false;
 
-                        const armSilenceTimer = () => {
+                        const armAfterSpeechTimer = () => {
                             clearTimeout(this.voiceSilenceTimer);
+                            if (!hasSpoken) return;
+                            // Wait 2.5s of quiet AFTER the user finishes speaking before auto-sending
                             this.voiceSilenceTimer = setTimeout(() => {
                                 if (this.listening && this.recognition) {
+                                    userStopped = true;
                                     try { this.recognition.stop(); } catch {}
                                 }
-                            }, 3000);
+                            }, 2500);
                         };
 
                         rec.onstart = () => {
                             this.listening = true;
                             this.voiceError = '';
-                            armSilenceTimer();
                         };
                         rec.onresult = (event) => {
                             let combined = '';
@@ -664,9 +668,15 @@
                             }
                             latestTranscript = this.normalizeVoiceTranscript(combined);
                             if (latestTranscript) {
+                                hasSpoken = true;
                                 this.draft = latestTranscript;
+                                armAfterSpeechTimer();
                             }
-                            armSilenceTimer();
+                        };
+                        rec.onspeechend = () => {
+                            if (hasSpoken) {
+                                armAfterSpeechTimer();
+                            }
                         };
                         rec.onerror = (event) => {
                             clearTimeout(this.voiceSilenceTimer);
@@ -684,9 +694,19 @@
                             clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
                             const spoken = this.normalizeVoiceTranscript((latestTranscript || this.draft).trim());
-                            if (!sent && spoken.length >= 2 && !this.loading) {
-                                sent = true;
-                                this.send(spoken);
+                            if (!sent && hasSpoken && spoken.length >= 2 && !this.loading) {
+                                if (userStopped || isMobile) {
+                                    sent = true;
+                                    this.send(spoken);
+                                } else {
+                                    // Give a brief pause before sending on desktop if recognizer ended naturally
+                                    this.voiceSilenceTimer = setTimeout(() => {
+                                        if (!sent && !this.loading && this.draft.trim()) {
+                                            sent = true;
+                                            this.send(this.normalizeVoiceTranscript(this.draft.trim()));
+                                        }
+                                    }, 1200);
+                                }
                             }
                         };
 

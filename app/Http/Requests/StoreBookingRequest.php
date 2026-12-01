@@ -31,10 +31,20 @@ class StoreBookingRequest extends FormRequest
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
             'item_description' => ['nullable', 'required_if:type,delivery', 'string', 'max:255'],
             'recipient_name' => ['nullable', 'string', 'max:100'],
-            'recipient_phone' => ['nullable', 'string', 'max:25'],
+            'recipient_phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{10,13}$/'],
             'payment_method' => ['required', 'in:cash,online'],
             'promo_code' => ['nullable', 'string', 'max:40'],
             'scheduled_at' => ['nullable', 'date', 'after:now'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'recipient_phone.regex' => 'Recipient contact number must contain numbers only (10–13 digits, e.g. 09171234567).',
         ];
     }
 

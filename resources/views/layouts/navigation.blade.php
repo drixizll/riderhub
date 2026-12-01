@@ -34,10 +34,10 @@
             <x-weather-widget variant="compact" />
             <x-theme-toggle />
             <x-notification-menu />
-            <span class="hidden text-right sm:block">
+            <a href="{{ route('profile.edit') }}" class="hidden rounded-lg px-2 py-1 text-right transition hover:bg-slate-100 sm:block" title="Open profile settings">
                 <span class="block text-sm font-semibold text-slate-800">{{ Auth::user()->name }}</span>
                 <span class="block text-xs capitalize text-slate-500">{{ Auth::user()->role }} account</span>
-            </span>
+            </a>
             <x-dropdown align="right" width="64" contentClasses="bg-white">
                 <x-slot name="trigger">
                     <button class="group relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 p-0.5 shadow-md shadow-indigo-600/20 transition duration-200 hover:scale-105 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Open account menu">
@@ -53,23 +53,24 @@
                 </x-slot>
 
                 <x-slot name="content">
-                    <div class="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 px-4 py-4 text-white">
+                    <a href="{{ route('profile.edit') }}" class="group relative block overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 px-4 py-4 text-white transition hover:brightness-110 active:opacity-95" title="Go to profile settings">
                         <div class="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15 blur-xl" aria-hidden="true"></div>
                         <div class="relative flex items-center gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/30 bg-white/15 text-sm font-extrabold text-white shadow-inner">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/30 bg-white/15 text-sm font-extrabold text-white shadow-inner transition group-hover:scale-105">
                                 @if (Auth::user()->profile_photo_path)
                                     <img src="{{ route('profile.photo.show', ['user' => Auth::id(), 'v' => Auth::user()->updated_at?->timestamp]) }}" alt="" class="h-full w-full object-cover">
                                 @else
                                     {{ \Illuminate\Support\Str::of(Auth::user()->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}
                                 @endif
                             </span>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <span class="inline-flex rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-50">{{ Auth::user()->role }}</span>
                                 <p class="mt-1 truncate text-sm font-extrabold text-white">{{ Auth::user()->name }}</p>
                                 <p class="truncate text-[11px] text-indigo-100/90">{{ Auth::user()->email }}</p>
                             </div>
+                            <svg class="h-4 w-4 shrink-0 text-white/70 transition group-hover:translate-x-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
                         </div>
-                    </div>
+                    </a>
 
                     <div class="p-1.5">
                         <a href="{{ route($dashboardRoute) }}" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">

@@ -37,7 +37,7 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{10,13}$/'],
             'gender' => ['nullable', Rule::in(['male', 'female', 'other'])],
             'municipality' => ['nullable', 'string', 'max:80'],
             'role' => ['required', Rule::in(['customer', 'rider'])],

@@ -288,7 +288,7 @@ class AdminDashboardController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', \Illuminate\Validation\Rule::unique(User::class)->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:25'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{10,13}$/'],
             'role' => ['required', 'in:customer,rider,admin'],
             'rider_status' => ['nullable', 'in:verified,pending,suspended'],
             'vehicle_model' => ['nullable', 'string', 'max:80'],

@@ -115,8 +115,10 @@
             <div>
                 <label for="phone" class="block text-sm font-semibold text-slate-700">{{ __('Registered phone number') }}</label>
                 <div class="rgb-input-wrap mt-2">
-                    <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required autocomplete="tel"
-                           placeholder="0917 123 4567 or +639171234567"
+                    <input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10,13}" maxlength="13" value="{{ old('phone') }}" required autocomplete="tel"
+                           placeholder="09171234567"
+                           title="Numbers only (10–13 digits, e.g. 09171234567)"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                            class="block w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                 </div>
                 <p class="mt-1.5 text-xs text-slate-500">We will show a masked hint of your email and send a reset link there.</p>

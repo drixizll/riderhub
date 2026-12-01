@@ -20,7 +20,7 @@ class AuthApiController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{10,13}$/'],
             'role' => ['nullable', 'in:customer,rider'],
             'password' => ['required', 'string', 'min:4'],
         ]);

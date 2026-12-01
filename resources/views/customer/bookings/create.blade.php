@@ -276,7 +276,7 @@
                                     </div>
                                     <div>
                                         <label for="recipient_phone" class="block text-xs font-bold text-slate-700">Recipient Contact Number</label>
-                                        <input id="recipient_phone" name="recipient_phone" type="tel" value="{{ old('recipient_phone') }}" maxlength="25" placeholder="09XX XXX XXXX" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none">
+                                        <input id="recipient_phone" name="recipient_phone" type="tel" inputmode="numeric" pattern="[0-9]{10,13}" maxlength="13" value="{{ old('recipient_phone') }}" placeholder="09XXXXXXXXX" title="Numbers only (10–13 digits, e.g. 09171234567)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none">
                                         <x-input-error :messages="$errors->get('recipient_phone')" class="mt-1" />
                                     </div>
                                 </div>

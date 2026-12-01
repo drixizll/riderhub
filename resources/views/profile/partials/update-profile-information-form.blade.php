@@ -49,7 +49,8 @@
 
         <div>
             <x-input-label for="phone" :value="__('Phone number')" />
-            <x-text-input id="phone" name="phone" type="tel" class="mt-2 block w-full px-4 py-3 text-sm" :value="old('phone', $user->phone)" autocomplete="tel" />
+            <x-text-input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10,13}" maxlength="13" placeholder="09XXXXXXXXX" title="Numbers only (10–13 digits, e.g. 09171234567)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="mt-2 block w-full px-4 py-3 text-sm" :value="old('phone', $user->phone)" autocomplete="tel" />
+            <p class="mt-1 text-xs text-slate-400">Numbers only (e.g., 09171234567)</p>
             <x-input-error class="mt-2" :messages="$errors->get('phone')" />
         </div>
 

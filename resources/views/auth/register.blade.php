@@ -91,8 +91,10 @@
                 <div>
                     <label for="phone" class="block text-sm font-semibold text-slate-700">{{ __('Phone number') }} <span class="font-normal text-slate-400">(optional)</span></label>
                     <div class="rgb-input-wrap mt-1.5">
-                        <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel"
-                               placeholder="+63 9XX XXX XXXX"
+                        <input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10,13}" maxlength="13" value="{{ old('phone') }}" autocomplete="tel"
+                               placeholder="09XXXXXXXXX"
+                               title="Numbers only (10–13 digits, e.g. 09171234567)"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                                class="block w-full rounded-xl border-0 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                     </div>
                     <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />

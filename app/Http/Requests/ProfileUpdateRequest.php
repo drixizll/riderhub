@@ -25,7 +25,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{10,13}$/'],
             'gender' => ['nullable', Rule::in(['male', 'female', 'other'])],
             'municipality' => ['nullable', 'string', 'max:80'],
             'vehicle_model' => ['nullable', 'string', 'max:80'],
@@ -37,6 +37,16 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'phone.regex' => 'Phone number must contain numbers only (10–13 digits, e.g. 09171234567).',
         ];
     }
 }

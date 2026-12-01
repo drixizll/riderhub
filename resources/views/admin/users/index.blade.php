@@ -210,7 +210,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Phone number</label>
-                            <input type="tel" name="phone" x-model="editing.phone" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <input type="tel" name="phone" inputmode="numeric" pattern="[0-9]{10,13}" maxlength="13" placeholder="09XXXXXXXXX" title="Numbers only (10–13 digits, e.g. 09171234567)" x-model="editing.phone" @input="editing.phone = ($event.target.value || '').replace(/[^0-9]/g, '')" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                         </div>
 
                         <div>

@@ -182,6 +182,7 @@
                         }"
                         @click.outside="open = false"
                         @riderhub-sync-address.window="if ($event.detail?.name === 'pickup') { query = $event.detail.address; open = false; }"
+                        :class="open ? 'z-40' : 'z-10'"
                         class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                     >
                         <div class="flex items-center gap-3">
@@ -194,7 +195,7 @@
                                    class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                             <button type="button" data-geocode="pickup" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
 
-                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-56 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-indigo-200 bg-white p-1 shadow-xl">
+                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-indigo-300 bg-white p-1.5 shadow-2xl">
                                 <template x-for="p in filtered" :key="p.name">
                                     <button type="button" @mousedown.prevent="pick(p)" @click="pick(p)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">
                                         <span class="text-indigo-500">📍</span>
@@ -236,6 +237,7 @@
                         }"
                         @click.outside="open = false"
                         @riderhub-sync-address.window="if ($event.detail?.name === 'dropoff') { query = $event.detail.address; open = false; }"
+                        :class="open ? 'z-40' : 'z-10'"
                         class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                     >
                         <div class="flex items-center gap-3">
@@ -248,7 +250,7 @@
                                    class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                             <button type="button" data-geocode="dropoff" class="shrink-0 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Find</button>
 
-                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-56 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-amber-200 bg-white p-1 shadow-xl">
+                            <div x-show="open && filtered.length" x-cloak class="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-amber-300 bg-white p-1.5 shadow-2xl">
                                 <template x-for="p in filtered" :key="p.name">
                                     <button type="button" @mousedown.prevent="pick(p)" @click="pick(p)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-amber-50 hover:text-amber-700">
                                         <span class="text-amber-500">🏁</span>

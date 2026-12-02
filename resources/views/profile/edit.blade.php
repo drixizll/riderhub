@@ -171,12 +171,12 @@
                                         <div class="group relative shrink-0">
                                             <div class="rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[2px] shadow-xl shadow-fuchsia-600/30">
                                                 @if ($user->profile_photo_path)
-                                                    <img data-profile-photo-preview src="{{ route('profile.photo.show', ['user' => $user->id, 'v' => $user->updated_at?->timestamp]) }}" alt="{{ $user->name }} profile photo" class="h-18 w-18 rounded-[14px] bg-[#120926] object-cover transition duration-300 group-hover:scale-105 sm:h-20 sm:w-20">
+                                                    <img data-profile-photo-preview src="{{ route('profile.photo.show', ['user' => $user->id, 'v' => $user->updated_at?->timestamp]) }}" alt="{{ $user->name }} profile photo" class="h-16 w-16 rounded-[14px] bg-[#120926] object-cover transition duration-300 group-hover:scale-105 sm:h-20 sm:w-20">
                                                 @else
-                                                    <span data-profile-photo-preview class="flex h-18 w-18 items-center justify-center rounded-[14px] bg-[#120926] text-xl font-extrabold text-amber-200 transition duration-300 group-hover:scale-105 sm:h-20 sm:w-20">{{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}</span>
+                                                    <span data-profile-photo-preview class="flex h-16 w-16 items-center justify-center rounded-[14px] bg-[#120926] text-xl font-extrabold text-amber-200 transition duration-300 group-hover:scale-105 sm:h-20 sm:w-20">{{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}</span>
                                                 @endif
                                             </div>
-                                            <span class="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-400 text-emerald-950 shadow-[0_0_12px_rgba(52,211,153,0.75)] ring-3 ring-[#1c1038]" aria-hidden="true">
+                                            <span class="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-400 text-emerald-950 shadow-[0_0_12px_rgba(52,211,153,0.75)] ring-2 ring-[#1c1038]" aria-hidden="true">
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.31a1 1 0 0 1-1.42.004l-3.75-3.75a1 1 0 0 1 1.414-1.414l3.04 3.04 6.544-6.598a1 1 0 0 1 1.416-.006Z" clip-rule="evenodd" /></svg>
                                             </span>
                                         </div>

@@ -344,13 +344,29 @@
                                         </div>
                                         <p data-tracking-status role="status" aria-live="polite" class="mt-1 text-sm text-slate-500">Waiting for the rider to share their location…</p>
                                     </div>
-                                    <div data-tracking-eta class="hidden items-center gap-2 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">
-                                        <span data-eta-distance>—</span>
-                                        <span class="text-indigo-300">·</span>
-                                        <span data-eta-minutes>—</span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            id="customer-map-3d-toggle"
+                                            aria-pressed="false"
+                                            class="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-xs transition hover:bg-indigo-50 active:scale-95"
+                                            title="Switch between 2D Flat and 3D Navigation View"
+                                        >
+                                            <span id="customer-map-3d-label">🧊 3D View</span>
+                                        </button>
+                                        <div data-tracking-eta class="hidden items-center gap-2 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">
+                                            <span data-eta-distance>—</span>
+                                            <span class="text-indigo-300">·</span>
+                                            <span data-eta-minutes>—</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div id="tracking-map" class="mt-4 h-80 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner" aria-label="Map showing rider location"></div>
+                                <div id="tracking-map-stage" class="riderhub-map-3d-stage mt-4 h-80 rounded-2xl border border-slate-200 shadow-inner">
+                                    <div class="riderhub-map-3d-horizon" aria-hidden="true"></div>
+                                    <div class="riderhub-map-3d-viewport">
+                                        <div id="tracking-map" class="h-full w-full bg-slate-100" aria-label="Map showing rider location"></div>
+                                    </div>
+                                </div>
                             </div>
 
                             <x-booking-chat :booking="$booking" />
@@ -450,6 +466,29 @@
                         };
                         trackLayers['Street Map'].addTo(map);
                         L.control.layers(trackLayers, null, { position: 'topright' }).addTo(map);
+
+                        const custStage = document.getElementById('tracking-map-stage');
+                        const cust3dBtn = document.getElementById('customer-map-3d-toggle');
+                        const cust3dLabel = document.getElementById('customer-map-3d-label');
+                        const applyCust3d = (enabled) => {
+                            if (!custStage || !cust3dBtn || !cust3dLabel) return;
+                            custStage.classList.toggle('is-3d', enabled);
+                            cust3dBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                            cust3dLabel.textContent = enabled ? '🗺️ 2D Flat' : '🧊 3D View';
+                            cust3dBtn.classList.toggle('bg-amber-400', enabled);
+                            cust3dBtn.classList.toggle('text-slate-950', enabled);
+                            cust3dBtn.classList.toggle('border-amber-300', enabled);
+                            cust3dBtn.classList.toggle('bg-white', !enabled);
+                            cust3dBtn.classList.toggle('text-indigo-700', !enabled);
+                            try { localStorage.setItem('riderhub_customer_map_3d', enabled ? '1' : '0'); } catch {}
+                            setTimeout(() => map.invalidateSize(), 360);
+                        };
+                        try {
+                            if (localStorage.getItem('riderhub_customer_map_3d') === '1') applyCust3d(true);
+                        } catch {}
+                        cust3dBtn?.addEventListener('click', () => {
+                            applyCust3d(!custStage?.classList.contains('is-3d'));
+                        });
 
                         L.marker(pickupPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#6366f1', 'P') } : {}).addTo(map).bindPopup('Pickup');
                         L.marker(dropoffPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#f59e0b', 'D') } : {}).addTo(map).bindPopup('Drop-off');

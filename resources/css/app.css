@@ -106,14 +106,16 @@ html.has-motion .reveal-on-scroll:not([data-revealed="true"]) {
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
+    contain: strict;
 }
 
 .aurora-blob {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(110px);
+    filter: blur(48px);
     opacity: 0.24;
     will-change: transform;
+    transform: translateZ(0);
 }
 
 .aurora-blob-1 {
@@ -424,9 +426,7 @@ html[data-theme="dark"] .rgb-input-wrap {
     100% { background-position: 200% 50%; }
 }
 
-.nav-aurora-led {
-    position: relative;
-}
+/* .nav-aurora-led preserves Tailwind sticky/fixed positioning on <header> */
 
 .nav-aurora-led::after {
     content: "";
@@ -1191,6 +1191,48 @@ html[data-theme="dark"] .text-slate-500 {
 
 html[data-theme="dark"] .text-slate-400 {
     color: #a5b4fc !important;
+}
+
+/* Safe Cross-Platform 3D Navigation Tilt Mode (iOS Safari, Android Chrome/TWA & Desktop) */
+.riderhub-map-3d-stage {
+    position: relative;
+    overflow: hidden;
+    background: #0f172a;
+    -webkit-perspective: 950px;
+    perspective: 950px;
+}
+
+.riderhub-map-3d-viewport {
+    width: 100%;
+    height: 100%;
+    transform-origin: center 62%;
+    -webkit-transform-origin: center 62%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.riderhub-map-3d-stage.is-3d .riderhub-map-3d-viewport {
+    -webkit-transform: perspective(900px) rotateX(28deg) scale(1.22);
+    transform: perspective(900px) rotateX(28deg) scale(1.22);
+}
+
+.riderhub-map-3d-horizon {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3.25rem;
+    pointer-events: none;
+    z-index: 450;
+    opacity: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.48) 0%, rgba(79, 70, 229, 0.14) 55%, rgba(15, 23, 42, 0) 100%);
+    transition: opacity 0.35s ease;
+}
+
+.riderhub-map-3d-stage.is-3d .riderhub-map-3d-horizon {
+    opacity: 1;
 }
 
 @media (max-width: 768px) {

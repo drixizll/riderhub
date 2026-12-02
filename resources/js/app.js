@@ -302,7 +302,7 @@ if (techCanvas instanceof HTMLCanvasElement && !window.matchMedia('(prefers-redu
             return;
         }
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = 1;
         width = nextWidth;
         height = nextHeight;
         techCanvas.width = Math.floor(width * dpr);
@@ -313,47 +313,60 @@ if (techCanvas instanceof HTMLCanvasElement && !window.matchMedia('(prefers-redu
 
         const isMobile = width < 640;
         const count = isMobile
-            ? Math.min(26, Math.max(16, Math.floor((width * height) / 26000)))
-            : Math.min(54, Math.max(24, Math.floor((width * height) / 24000)));
+            ? Math.min(14, Math.max(10, Math.floor((width * height) / 42000)))
+            : Math.min(26, Math.max(16, Math.floor((width * height) / 48000)));
         nodes = Array.from({ length: count }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.58,
-            vy: (Math.random() - 0.5) * 0.58,
-            r: Math.random() * 2.2 + 1.4,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            r: Math.random() * 2.0 + 1.3,
             pulse: Math.random() * Math.PI * 2,
         }));
     };
 
+    let canvasRect = techCanvas.getBoundingClientRect();
+    let lastFrameTime = 0;
+
     window.addEventListener('mousemove', (event) => {
-        const rect = techCanvas.getBoundingClientRect();
-        pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        pointer = { x: event.clientX - canvasRect.left, y: event.clientY - canvasRect.top };
     }, { passive: true });
     window.addEventListener('mouseleave', () => {
         pointer = { x: -999, y: -999 };
     });
-    window.addEventListener('resize', () => initNodes(false), { passive: true });
+    window.addEventListener('resize', () => {
+        initNodes(false);
+        canvasRect = techCanvas.getBoundingClientRect();
+    }, { passive: true });
     initNodes(true);
 
-    const render = () => {
-        if (!document.hidden && ctx) {
+    const render = (now = 0) => {
+        if (!document.hidden && ctx && (now - lastFrameTime >= 32)) {
+            lastFrameTime = now;
             ctx.clearRect(0, 0, width, height);
             const isDark = document.documentElement.dataset.theme === 'dark';
             const lineRgb = isDark ? '167, 139, 250' : '124, 58, 237';
             const pulseRgb = isDark ? '232, 121, 249' : '139, 92, 246';
+            const maxDist = 150;
+            const maxDistSq = maxDist * maxDist;
+            const ptrDist = 155;
+            const ptrDistSq = ptrDist * ptrDist;
 
             for (let i = 0; i < nodes.length; i++) {
                 const a = nodes[i];
                 a.x += a.vx;
                 a.y += a.vy;
-                a.pulse += 0.03;
+                a.pulse += 0.04;
                 if (a.x < 0 || a.x > width) a.vx *= -1;
                 if (a.y < 0 || a.y > height) a.vy *= -1;
 
-                const mdist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-                if (mdist < 160) {
-                    ctx.strokeStyle = `rgba(${pulseRgb}, ${(1 - mdist / 160) * (isDark ? 0.42 : 0.32)})`;
-                    ctx.lineWidth = 1.25;
+                const mdx = a.x - pointer.x;
+                const mdy = a.y - pointer.y;
+                const mdistSq = mdx * mdx + mdy * mdy;
+                if (mdistSq < ptrDistSq) {
+                    const mdist = Math.sqrt(mdistSq);
+                    ctx.strokeStyle = `rgba(${pulseRgb}, ${(1 - mdist / ptrDist) * (isDark ? 0.4 : 0.3)})`;
+                    ctx.lineWidth = 1.2;
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.lineTo(pointer.x, pointer.y);
@@ -362,9 +375,12 @@ if (techCanvas instanceof HTMLCanvasElement && !window.matchMedia('(prefers-redu
 
                 for (let j = i + 1; j < nodes.length; j++) {
                     const b = nodes[j];
-                    const dist = Math.hypot(a.x - b.x, a.y - b.y);
-                    if (dist < 155) {
-                        const alpha = (1 - dist / 155) * (isDark ? 0.28 : 0.2);
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq < maxDistSq) {
+                        const dist = Math.sqrt(distSq);
+                        const alpha = (1 - dist / maxDist) * (isDark ? 0.26 : 0.18);
                         ctx.strokeStyle = `rgba(${lineRgb}, ${alpha})`;
                         ctx.lineWidth = 1;
                         ctx.beginPath();
@@ -374,7 +390,7 @@ if (techCanvas instanceof HTMLCanvasElement && !window.matchMedia('(prefers-redu
                     }
                 }
 
-                const glowR = a.r + Math.sin(a.pulse) * 0.55;
+                const glowR = a.r + Math.sin(a.pulse) * 0.5;
                 ctx.fillStyle = isDark ? 'rgba(196, 181, 253, 0.78)' : 'rgba(109, 40, 217, 0.52)';
                 ctx.beginPath();
                 ctx.arc(a.x, a.y, Math.max(1, glowR), 0, Math.PI * 2);

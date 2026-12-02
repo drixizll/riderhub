@@ -93,11 +93,25 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <button
+                        type="button"
+                        id="admin-map-3d-toggle"
+                        aria-pressed="false"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-white backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
+                        title="Switch between 2D Flat and 3D Tilted Navigation View"
+                    >
+                        <span id="admin-map-3d-label">🧊 3D View</span>
+                    </button>
                     <span id="fleet-count-pill" class="rounded-full bg-white/15 px-3 py-1 text-indigo-50 backdrop-blur-sm">Syncing live fleet…</span>
                     <span id="fleet-updated-pill" class="rounded-full bg-white/10 px-2.5 py-1 text-indigo-100">10s auto-refresh</span>
                 </div>
             </div>
-            <div id="admin-fleet-map" class="h-80 w-full bg-slate-100 sm:h-96" aria-label="Live map of active RiderHub trips and riders"></div>
+            <div id="admin-fleet-map-stage" class="riderhub-map-3d-stage h-80 w-full sm:h-96">
+                <div class="riderhub-map-3d-horizon" aria-hidden="true"></div>
+                <div class="riderhub-map-3d-viewport">
+                    <div id="admin-fleet-map" class="h-full w-full bg-slate-100" aria-label="Live map of active RiderHub trips and riders"></div>
+                </div>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2.5 text-xs text-slate-600 sm:px-6">
                 <div class="flex flex-wrap items-center gap-4">
                     <span class="inline-flex items-center gap-1.5 font-semibold"><span class="h-2.5 w-2.5 rounded-full bg-indigo-600"></span>Active Rider GPS</span>
@@ -114,10 +128,49 @@
                 if (!mapEl || !window.L) return;
 
                 const map = L.map('admin-fleet-map').setView([8.5378, 124.7536], 12);
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles &copy; Esri',
-                    maxZoom: 19,
-                }).addTo(map);
+                const adminLayers = {
+                    'Street Map': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                        attribution: 'Tiles &copy; Esri',
+                        maxZoom: 19,
+                    }),
+                    'Satellite': L.layerGroup([
+                        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                            attribution: 'Tiles &copy; Esri',
+                            maxZoom: 19,
+                        }),
+                        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+                        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+                    ]),
+                    'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors',
+                        maxZoom: 19,
+                    }),
+                };
+                adminLayers['Street Map'].addTo(map);
+                L.control.layers(adminLayers, null, { position: 'topright' }).addTo(map);
+
+                const fleetStage = document.getElementById('admin-fleet-map-stage');
+                const fleet3dBtn = document.getElementById('admin-map-3d-toggle');
+                const fleet3dLabel = document.getElementById('admin-map-3d-label');
+                const applyAdmin3d = (enabled) => {
+                    if (!fleetStage || !fleet3dBtn || !fleet3dLabel) return;
+                    fleetStage.classList.toggle('is-3d', enabled);
+                    fleet3dBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                    fleet3dLabel.textContent = enabled ? '🗺️ 2D Flat' : '🧊 3D View';
+                    fleet3dBtn.classList.toggle('bg-amber-400', enabled);
+                    fleet3dBtn.classList.toggle('text-slate-950', enabled);
+                    fleet3dBtn.classList.toggle('border-amber-300', enabled);
+                    fleet3dBtn.classList.toggle('bg-white/15', !enabled);
+                    fleet3dBtn.classList.toggle('text-white', !enabled);
+                    try { localStorage.setItem('riderhub_admin_map_3d', enabled ? '1' : '0'); } catch {}
+                    setTimeout(() => map.invalidateSize(), 360);
+                };
+                try {
+                    if (localStorage.getItem('riderhub_admin_map_3d') === '1') applyAdmin3d(true);
+                } catch {}
+                fleet3dBtn?.addEventListener('click', () => {
+                    applyAdmin3d(!fleetStage?.classList.contains('is-3d'));
+                });
 
                 const layerGroup = L.layerGroup().addTo(map);
                 const countPill = document.getElementById('fleet-count-pill');

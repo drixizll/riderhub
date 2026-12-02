@@ -282,7 +282,16 @@
                                 <p data-nav-instruction class="truncate text-sm font-extrabold">Calculating fastest road route…</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button
+                                type="button"
+                                id="rider-map-3d-toggle"
+                                aria-pressed="false"
+                                class="inline-flex items-center gap-1 rounded-xl border border-white/25 bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
+                                title="Switch between 2D Flat and 3D Navigation View"
+                            >
+                                <span id="rider-map-3d-label">🧊 3D View</span>
+                            </button>
                             <button type="button" data-voice-toggle class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25" aria-pressed="true">
                                 <span data-voice-label>🔊 AI Voice: ON</span>
                             </button>
@@ -292,7 +301,12 @@
                         </div>
                     </div>
 
-                    <div id="rider-nav-map" class="h-72 w-full bg-slate-200 sm:h-80" aria-label="Live road navigation map"></div>
+                    <div id="rider-nav-map-stage" class="riderhub-map-3d-stage h-72 w-full sm:h-80">
+                        <div class="riderhub-map-3d-horizon" aria-hidden="true"></div>
+                        <div class="riderhub-map-3d-viewport">
+                            <div id="rider-nav-map" class="h-full w-full bg-slate-200" aria-label="Live road navigation map"></div>
+                        </div>
+                    </div>
 
                     <div class="flex flex-col gap-3 border-t border-slate-200/80 bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -597,6 +611,29 @@
                 };
                 navLayers['Street Map'].addTo(navMap);
                 L.control.layers(navLayers, null, { position: 'topright' }).addTo(navMap);
+
+                const riderStage = document.getElementById('rider-nav-map-stage');
+                const rider3dBtn = document.getElementById('rider-map-3d-toggle');
+                const rider3dLabel = document.getElementById('rider-map-3d-label');
+                const applyRider3d = (enabled) => {
+                    if (!riderStage || !rider3dBtn || !rider3dLabel) return;
+                    riderStage.classList.toggle('is-3d', enabled);
+                    rider3dBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                    rider3dLabel.textContent = enabled ? '🗺️ 2D Flat' : '🧊 3D View';
+                    rider3dBtn.classList.toggle('bg-amber-400', enabled);
+                    rider3dBtn.classList.toggle('text-slate-950', enabled);
+                    rider3dBtn.classList.toggle('border-amber-300', enabled);
+                    rider3dBtn.classList.toggle('bg-white/15', !enabled);
+                    rider3dBtn.classList.toggle('text-white', !enabled);
+                    try { localStorage.setItem('riderhub_rider_map_3d', enabled ? '1' : '0'); } catch {}
+                    setTimeout(() => navMap.invalidateSize(), 360);
+                };
+                try {
+                    if (localStorage.getItem('riderhub_rider_map_3d') === '1') applyRider3d(true);
+                } catch {}
+                rider3dBtn?.addEventListener('click', () => {
+                    applyRider3d(!riderStage?.classList.contains('is-3d'));
+                });
 
                 L.marker(pickupPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#6366f1', 'P') } : {}).addTo(navMap).bindPopup('Pickup');
                 L.marker(dropoffPoint, window.riderHubPinIcon ? { icon: window.riderHubPinIcon('#f59e0b', 'D') } : {}).addTo(navMap).bindPopup('Drop-off');

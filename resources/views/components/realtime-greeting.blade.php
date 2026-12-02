@@ -114,10 +114,10 @@
                 },
                 get pillClass() {
                     if (this.period === 'morning') {
-                        return 'border-amber-300/70 bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 text-amber-900 shadow-amber-500/10';
+                        return 'riderhub-greeting-morning border-amber-300/70 bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 text-amber-900 shadow-amber-500/10';
                     }
                     if (this.period === 'afternoon') {
-                        return 'border-sky-300/70 bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 text-indigo-900 shadow-indigo-500/10';
+                        return 'riderhub-greeting-afternoon border-sky-300/70 bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 text-indigo-900 shadow-indigo-500/10';
                     }
                     return 'border-violet-400/40 bg-gradient-to-r from-indigo-950 via-violet-950 to-slate-900 text-violet-100 shadow-violet-900/25';
                 },

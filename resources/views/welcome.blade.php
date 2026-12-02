@@ -235,7 +235,7 @@
                             timer: null,
                             slides: [
                                 {
-                                    image: @js(asset('images/gallery/tagoloan-christmas.jpg')),
+                                    image: @js(asset('images/gallery/tagoloan-christmas.jpg').'?v=2'),
                                     badge: 'Pasko sa Tagoloan 🎄',
                                     title: 'Festive night rides across Tagoloan Plaza',
                                     caption: 'Heading to the Tagoloan Christmas lights, Simbang Gabi, or holiday night market? Book safe, GPS-tracked rides anytime.',

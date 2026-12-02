@@ -135,8 +135,8 @@
                                     <g transform="translate(374, 44)">
                                         <circle r="13" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
                                         <circle r="4" fill="#0f172a" />
-                                        <rect x="-78" y="-11" width="58" height="22" rx="6" fill="rgba(15,23,42,0.85)" />
-                                        <text x="-49" y="4" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700" font-family="Figtree, system-ui, sans-serif">Drop-off</text>
+                                        <rect x="-29" y="-42" width="58" height="22" rx="6" fill="rgba(15,23,42,0.88)" />
+                                        <text x="0" y="-27" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700" font-family="Figtree, system-ui, sans-serif">Drop-off</text>
                                     </g>
 
                                     <!-- Moving Rider Marker locked 100% on #hero-route-curve -->

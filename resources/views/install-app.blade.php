@@ -18,7 +18,17 @@
 <body class="min-h-screen bg-[#0b0a17] font-sans text-slate-100 antialiased">
     <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0a17]/90 backdrop-blur-md">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-            <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5 transition hover:opacity-90">
+            @php
+                $installDashboardUrl = auth()->check()
+                    ? route(match (auth()->user()->role) {
+                        'customer' => 'customer.dashboard',
+                        'rider' => 'rider.dashboard',
+                        'admin' => 'admin.dashboard',
+                        default => 'dashboard',
+                    })
+                    : url('/');
+            @endphp
+            <a href="{{ $installDashboardUrl }}" class="inline-flex items-center gap-2.5 transition hover:opacity-90">
                 <img src="{{ asset('icons/icon-192.png') }}?v=3" alt="RiderHub" class="h-9 w-9 rounded-xl shadow-md shadow-violet-600/30">
                 <div>
                     <p class="text-base font-extrabold tracking-tight text-white">RiderHub</p>
@@ -26,8 +36,20 @@
                 </div>
             </a>
             <div class="flex items-center gap-2">
-                <a href="{{ url('/') }}" class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:bg-white/10">← Back to Home</a>
-                <a href="{{ route('login') }}" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:opacity-95">Log in</a>
+                @auth
+                    <a href="{{ $installDashboardUrl }}" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:opacity-95">
+                        ← Back to Dashboard
+                    </a>
+                    <a href="{{ route('profile.edit') }}" class="hidden items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 sm:inline-flex" title="Open profile settings">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-violet-500/30 text-[10px] font-extrabold text-violet-200">
+                            {{ mb_substr(auth()->user()->name, 0, 1) }}
+                        </span>
+                        <span class="max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                    </a>
+                @else
+                    <a href="{{ url('/') }}" class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:bg-white/10">← Back to Home</a>
+                    <a href="{{ route('login') }}" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:opacity-95">Log in</a>
+                @endauth
             </div>
         </div>
     </header>
@@ -187,5 +209,6 @@
             </div>
         </div>
     </main>
+    <x-ui-sfx />
 </body>
 </html>

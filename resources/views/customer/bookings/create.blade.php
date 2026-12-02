@@ -277,6 +277,14 @@
                             { icon: '🏢', label: 'Work (SM CDO)', address: 'SM CDO Downtown, Cagayan de Oro, Misamis Oriental', lat: 8.4856, lng: 124.6565 },
                         ],
                         applyPlace(p) {
+                            const otherId = this.target === 'pickup' ? 'dropoff_address' : 'pickup_address';
+                            const other = (document.getElementById(otherId)?.value || '').trim().toLowerCase();
+                            if (other && p.address.toLowerCase() === other) {
+                                window.dispatchEvent(new CustomEvent('riderhub-area-limit', {
+                                    detail: { message: 'Pickup and Drop-off cannot be the same location. Please choose a different place.' },
+                                }));
+                                return;
+                            }
                             window.dispatchEvent(new CustomEvent('riderhub-set-point', {
                                 detail: {
                                     name: this.target,

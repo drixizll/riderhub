@@ -70,7 +70,7 @@
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 scale-95"
                 role="status"
-                class="fixed bottom-20 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white/95 px-4 py-3.5 shadow-2xl shadow-emerald-950/15 backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-sm"
+                class="fixed top-20 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white/95 px-4 py-3.5 shadow-2xl shadow-emerald-950/15 backdrop-blur-md lg:top-auto lg:bottom-5 lg:left-5 lg:right-auto lg:max-w-sm"
             >
                 <span class="success-check-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-500/30">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -96,7 +96,7 @@
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 scale-95"
                 role="alert"
-                class="fixed bottom-20 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-amber-300 bg-white/95 px-4 py-3.5 shadow-2xl shadow-amber-950/15 backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-md"
+                class="fixed top-20 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-amber-300 bg-white/95 px-4 py-3.5 shadow-2xl shadow-amber-950/15 backdrop-blur-md lg:top-auto lg:bottom-5 lg:left-5 lg:right-auto lg:max-w-md"
             >
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 text-base text-white shadow-md shadow-rose-500/25">
                     {{ session('rate_limit') ? '🛡️' : '⚠️' }}

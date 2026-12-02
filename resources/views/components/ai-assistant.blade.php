@@ -354,18 +354,18 @@
             class="group relative inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 p-[2px] shadow-[0_14px_38px_-6px_rgba(147,51,234,0.75)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_18px_45px_-6px_rgba(217,70,239,0.85)] active:scale-95"
             aria-label="Toggle RiderHub AI assistant"
         >
-            <span class="inline-flex items-center gap-2.5 rounded-full bg-[#110826]/95 px-4 py-2.5 text-sm font-extrabold text-white backdrop-blur-md transition-colors duration-300 group-hover:bg-[#190c36]">
-                <span class="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-amber-200 shadow-inner transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" :class="open ? 'rotate-90 scale-95' : 'rotate-0 scale-100'">
-                    <svg x-show="!open" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#110826]/95 p-2.5 text-sm font-extrabold text-white backdrop-blur-md transition-colors duration-300 group-hover:bg-[#190c36] sm:gap-2.5 sm:px-4 sm:py-2.5">
+                <span class="relative flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-amber-200 shadow-inner transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-6 sm:w-6" :class="open ? 'rotate-90 scale-95' : 'rotate-0 scale-100'">
+                    <svg x-show="!open" class="h-4 w-4 sm:h-3.5 sm:w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 2l2.1 6.3L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.2L12 2z"/>
                     </svg>
-                    <svg x-show="open" x-cloak class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <svg x-show="open" x-cloak class="h-4 w-4 sm:h-3.5 sm:w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
                     </svg>
                     <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#110826]"></span>
                 </span>
-                <span class="bg-gradient-to-r from-white via-violet-100 to-amber-200 bg-clip-text text-transparent transition-all duration-200" x-text="open ? 'Close AI' : 'RiderHub AI'"></span>
+                <span class="hidden bg-gradient-to-r from-white via-violet-100 to-amber-200 bg-clip-text text-transparent transition-all duration-200 sm:inline" x-text="open ? 'Close AI' : 'RiderHub AI'"></span>
                 <span x-show="!open" class="hidden rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 sm:inline-block">Concierge</span>
             </span>
         </button>

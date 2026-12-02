@@ -477,8 +477,8 @@
                     voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
                     const preferredMimes = isIOS
-                        ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']
-                        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+                        ? ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg']
+                        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mp4'];
                     const mimeType = preferredMimes
                         .find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
                     mediaRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType }) : new MediaRecorder(voiceStream);

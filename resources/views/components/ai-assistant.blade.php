@@ -321,7 +321,6 @@
                     >
                     <button
                         type="button"
-                        x-show="voiceSupported"
                         @click="toggleVoice()"
                         :disabled="loading"
                         :title="listening ? 'Stop voice recording' : 'Voice Book (English / Tagalog / Bisaya)'"
@@ -649,15 +648,15 @@
                         });
                     } catch {}
                 },
-                toggleVoice() {
-                    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                toggleVoice(fallbackLang = null) {
+                    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || window.mozSpeechRecognition || window.msSpeechRecognition;
                     this.voiceError = '';
                     if (!SpeechRec) {
-                        this.voiceError = 'Voice recognition is not supported in this browser. Please type your route below.';
+                        this.voiceError = 'Your browser blocks built-in Web Speech — tap your phone keyboard 🎙️ Dictation button or open in Chrome, Edge, or Safari to voice-book!';
                         return;
                     }
 
-                    if (this.listening && this.recognition) {
+                    if (this.listening && this.recognition && !fallbackLang) {
                         clearTimeout(this.voiceSilenceTimer);
                         try { this.recognition.stop(); } catch {}
                         return;
@@ -666,7 +665,8 @@
                     try {
                         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
                         const rec = new SpeechRec();
-                        rec.lang = this.voiceLang || 'en-PH';
+                        const chosenLang = fallbackLang || this.voiceLang || 'en-PH';
+                        rec.lang = chosenLang;
                         rec.interimResults = true;
                         rec.maxAlternatives = 1;
                         // iOS Safari & Android Chrome break or duplicate words when continuous=true
@@ -716,8 +716,13 @@
                             clearTimeout(this.voiceSilenceTimer);
                             this.listening = false;
                             const code = event?.error || '';
+                            // Auto-fallback to en-US on Microsoft Edge / desktop browsers if en-PH pack is unavailable
+                            if ((code === 'language-not-supported' || code === 'network') && !fallbackLang && chosenLang !== 'en-US') {
+                                setTimeout(() => this.toggleVoice('en-US'), 120);
+                                return;
+                            }
                             if (code === 'not-allowed' || code === 'service-not-allowed') {
-                                this.voiceError = 'Microphone permission blocked. Allow Mic in Safari/Chrome settings and try again.';
+                                this.voiceError = 'Microphone permission blocked. Allow Mic in Chrome, Edge, or Safari settings and try again.';
                             } else if (code === 'no-speech') {
                                 this.voiceError = 'No speech detected. Tap the mic and speak clearly.';
                             } else if (code && code !== 'aborted') {

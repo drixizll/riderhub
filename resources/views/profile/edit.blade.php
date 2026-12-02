@@ -45,50 +45,56 @@
             <div role="alert" class="success-banner-enter rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-800">{{ $errors->first('profile_photo') }}</div>
         @endif
 
-        <section class="reveal-on-scroll overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-indigo-950/5" data-revealed="true">
-            <div class="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-indigo-900 px-6 py-8 text-white sm:px-9 sm:py-10">
-                <div class="hero-orb absolute -right-12 -top-24 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" aria-hidden="true"></div>
-                <div class="hero-orb-delayed absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" aria-hidden="true"></div>
-                <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex items-center gap-5">
-                        <div class="group relative shrink-0">
-                            @if ($user->profile_photo_path)
-                                <img data-profile-photo-preview src="{{ route('profile.photo.show', ['user' => $user->id, 'v' => $user->updated_at?->timestamp]) }}" alt="{{ $user->name }} profile photo" class="h-20 w-20 rounded-2xl border-2 border-white/40 object-cover shadow-xl transition duration-300 group-hover:scale-105 sm:h-24 sm:w-24">
-                            @else
-                                <span data-profile-photo-preview class="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-white/30 bg-white/15 text-2xl font-extrabold shadow-xl backdrop-blur-sm transition duration-300 group-hover:scale-105 sm:h-24 sm:w-24">{{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}</span>
-                            @endif
-                            <span class="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-400 text-emerald-950 shadow-lg ring-4 ring-indigo-800" aria-hidden="true">
-                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.31a1 1 0 0 1-1.42.004l-3.75-3.75a1 1 0 0 1 1.414-1.414l3.04 3.04 6.544-6.598a1 1 0 0 1 1.416-.006Z" clip-rule="evenodd" /></svg>
-                            </span>
+        <section class="reveal-on-scroll rounded-[1.85rem] bg-gradient-to-br from-violet-500/70 via-fuchsia-500/45 to-amber-400/60 p-[1.5px] shadow-[0_24px_70px_-15px_rgba(88,28,135,0.45)]" data-revealed="true">
+            <div class="overflow-hidden rounded-[calc(1.85rem-1.5px)] bg-white">
+                <div class="relative overflow-hidden bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-6 py-8 text-white sm:px-9 sm:py-10">
+                    <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 opacity-95" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-violet-600/25 blur-3xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -right-12 top-6 h-44 w-44 rounded-full bg-fuchsia-500/20 blur-3xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-16 left-1/3 h-36 w-52 rounded-full bg-amber-400/15 blur-3xl" aria-hidden="true"></div>
+                    <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-4 sm:gap-5">
+                            <div class="group relative shrink-0">
+                                <div class="rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[2px] shadow-xl shadow-fuchsia-600/30">
+                                    @if ($user->profile_photo_path)
+                                        <img data-profile-photo-preview src="{{ route('profile.photo.show', ['user' => $user->id, 'v' => $user->updated_at?->timestamp]) }}" alt="{{ $user->name }} profile photo" class="h-20 w-20 rounded-[14px] bg-[#120926] object-cover transition duration-300 group-hover:scale-105 sm:h-24 sm:w-24">
+                                    @else
+                                        <span data-profile-photo-preview class="flex h-20 w-20 items-center justify-center rounded-[14px] bg-[#120926] text-2xl font-extrabold text-amber-200 transition duration-300 group-hover:scale-105 sm:h-24 sm:w-24">{{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}</span>
+                                    @endif
+                                </div>
+                                <span class="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-400 text-emerald-950 shadow-[0_0_12px_rgba(52,211,153,0.75)] ring-4 ring-[#1c1038]" aria-hidden="true">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.31a1 1 0 0 1-1.42.004l-3.75-3.75a1 1 0 0 1 1.414-1.414l3.04 3.04 6.544-6.598a1 1 0 0 1 1.416-.006Z" clip-rule="evenodd" /></svg>
+                                </span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 backdrop-blur-sm">
+                                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)]"></span>
+                                    {{ $user->role }} account
+                                </span>
+                                <h2 class="mt-2 truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{{ $user->name }}</h2>
+                                <p class="mt-1 truncate text-sm text-violet-200/90">{{ $user->email }}</p>
+                                <p class="mt-1 text-xs text-amber-200/80">RiderHub member since {{ $user->created_at?->format('F Y') ?? '2026' }}</p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-50 backdrop-blur-sm">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                                {{ $user->role }} account
-                            </span>
-                            <h2 class="mt-2 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $user->name }}</h2>
-                            <p class="mt-1 truncate text-sm text-indigo-100">{{ $user->email }}</p>
-                            <p class="mt-1 text-xs text-indigo-200/90">RiderHub member since {{ $user->created_at?->format('F Y') ?? '2026' }}</p>
-                        </div>
+                        <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2.5">
+                            @csrf
+                            <label for="profile_photo" class="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-violet-300/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/15 active:scale-95 focus-within:ring-2 focus-within:ring-amber-300">
+                                <svg class="h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+                                <span data-profile-photo-label>{{ $user->profile_photo_path ? 'Change photo' : 'Add profile photo' }}</span>
+                                <input id="profile_photo" name="profile_photo" type="file" accept="image/*" data-profile-photo-input class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                            </label>
+                            <button type="submit" class="rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-600/35 transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:scale-95">Save photo</button>
+                        </form>
                     </div>
-                    <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
-                        @csrf
-                        <label for="profile_photo" class="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/25 active:scale-95 focus-within:ring-2 focus-within:ring-white">
-                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
-                            <span data-profile-photo-label>{{ $user->profile_photo_path ? 'Change photo' : 'Add profile photo' }}</span>
-                            <input id="profile_photo" name="profile_photo" type="file" accept="image/*" data-profile-photo-input class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-                        </label>
-                        <button type="submit" class="rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-indigo-700 shadow-lg shadow-indigo-950/20 transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 active:scale-95">Save photo</button>
-                    </form>
                 </div>
-            </div>
-            <div class="grid divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                @foreach ($profileStats as $stat)
-                    <div class="group px-6 py-5 transition hover:bg-slate-50/70 sm:px-9">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $stat['label'] }}</p>
-                        <p class="mt-1 text-2xl font-extrabold text-slate-900 transition group-hover:text-indigo-600">{{ $stat['value'] }}</p>
-                    </div>
-                @endforeach
+                <div class="grid divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                    @foreach ($profileStats as $stat)
+                        <div class="group px-6 py-5 transition hover:bg-slate-50/70 sm:px-9">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $stat['label'] }}</p>
+                            <p class="mt-1 text-2xl font-extrabold text-slate-900 transition group-hover:text-violet-600">{{ $stat['value'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
 

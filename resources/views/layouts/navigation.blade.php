@@ -66,22 +66,28 @@
                 </x-slot>
 
                 <x-slot name="content">
-                    <a href="{{ route('profile.edit') }}" class="group relative block overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 px-4 py-4 text-white transition hover:brightness-110 active:opacity-95" title="Go to profile settings">
-                        <div class="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15 blur-xl" aria-hidden="true"></div>
+                    <a href="{{ route('profile.edit') }}" class="group relative block overflow-hidden bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-4 py-4 text-white transition hover:brightness-110 active:opacity-95" title="Go to profile settings">
+                        <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 opacity-95" aria-hidden="true"></div>
+                        <div class="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-fuchsia-500/25 blur-xl" aria-hidden="true"></div>
                         <div class="relative flex items-center gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/30 bg-white/15 text-sm font-extrabold text-white shadow-inner transition group-hover:scale-105">
-                                @if (Auth::user()->profile_photo_path)
-                                    <img src="{{ route('profile.photo.show', ['user' => Auth::id(), 'v' => Auth::user()->updated_at?->timestamp]) }}" alt="" class="h-full w-full object-cover">
-                                @else
-                                    {{ \Illuminate\Support\Str::of(Auth::user()->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}
-                                @endif
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-md shadow-fuchsia-600/30 transition group-hover:scale-105">
+                                <span class="flex h-full w-full items-center justify-center overflow-hidden rounded-[10px] bg-[#120926] text-sm font-extrabold text-amber-200">
+                                    @if (Auth::user()->profile_photo_path)
+                                        <img src="{{ route('profile.photo.show', ['user' => Auth::id(), 'v' => Auth::user()->updated_at?->timestamp]) }}" alt="" class="h-full w-full object-cover">
+                                    @else
+                                        {{ \Illuminate\Support\Str::of(Auth::user()->name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') }}
+                                    @endif
+                                </span>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <span class="inline-flex rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-50">{{ Auth::user()->role }}</span>
+                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-emerald-300">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                    {{ Auth::user()->role }}
+                                </span>
                                 <p class="mt-1 truncate text-sm font-extrabold text-white">{{ Auth::user()->name }}</p>
-                                <p class="truncate text-[11px] text-indigo-100/90">{{ Auth::user()->email }}</p>
+                                <p class="truncate text-[11px] text-violet-200/85">{{ Auth::user()->email }}</p>
                             </div>
-                            <svg class="h-4 w-4 shrink-0 text-white/70 transition group-hover:translate-x-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
+                            <svg class="h-4 w-4 shrink-0 text-amber-300/80 transition group-hover:translate-x-0.5 group-hover:text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
                         </div>
                     </a>
 

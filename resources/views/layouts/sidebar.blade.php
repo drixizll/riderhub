@@ -178,14 +178,20 @@
         <div class="mb-3">
             <x-install-app-button />
         </div>
-        <div class="card-interactive relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 p-4 text-white shadow-lg shadow-indigo-900/15">
-            <div class="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15 blur-xl" aria-hidden="true"></div>
-            <p class="relative text-sm font-extrabold">Misamis Oriental Live</p>
-            <p class="relative mt-1 text-xs leading-5 text-indigo-100">Fast rides, live GPS tracking, and weather-smart trips in one hub.</p>
-            <a href="{{ route($dashboardRoute) }}" class="group relative mt-3 inline-flex items-center gap-1 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25">
-                <span>Go to overview</span>
-                <span class="transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
-            </a>
+        <div class="card-interactive rounded-2xl bg-gradient-to-br from-violet-500/70 via-fuchsia-500/45 to-amber-400/60 p-[1.5px] shadow-lg shadow-violet-950/35">
+            <div class="relative overflow-hidden rounded-[14.5px] bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] p-4 text-white">
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 opacity-90" aria-hidden="true"></div>
+                <div class="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-fuchsia-500/25 blur-xl" aria-hidden="true"></div>
+                <p class="relative flex items-center gap-1.5 text-sm font-extrabold text-white">
+                    <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+                    <span>Misamis Oriental Live</span>
+                </p>
+                <p class="relative mt-1 text-xs leading-5 text-violet-200/85">Fast rides, live GPS tracking, and weather-smart trips in one hub.</p>
+                <a href="{{ route($dashboardRoute) }}" class="group relative mt-3 inline-flex items-center gap-1 rounded-xl border border-amber-300/35 bg-white/10 px-3 py-1.5 text-xs font-bold text-amber-200 backdrop-blur-sm transition hover:border-amber-300/60 hover:bg-white/15">
+                    <span>Go to overview</span>
+                    <span class="transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                </a>
+            </div>
         </div>
     </div>
 </aside>

@@ -81,7 +81,8 @@
 
         <!-- Live Fleet Command Center Map -->
         <section class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm" aria-label="Live Fleet Command Center">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 px-5 py-4 text-white sm:px-6">
+            <div class="relative flex flex-wrap items-center justify-between gap-3 overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-5 py-4 text-white sm:px-6">
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 opacity-95" aria-hidden="true"></div>
                 <div class="flex items-center gap-3">
                     <span class="relative flex h-3 w-3 shrink-0">
                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75"></span>

@@ -272,7 +272,8 @@
 
                 <!-- Live Road Navigation & AI Voice Turn-by-Turn Panel -->
                 <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 px-4 py-3 text-white">
+                    <div class="relative flex flex-wrap items-center justify-between gap-2 overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#1c1038] via-[#2a1454] to-[#160b2c] px-4 py-3 text-white">
+                        <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 opacity-95" aria-hidden="true"></div>
                         <div class="flex min-w-0 items-center gap-2.5">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-6 6m6-6 6 6" /></svg>

@@ -426,6 +426,23 @@ class AdminDashboardController extends Controller
         $secretKey = trim($validated['paymongo_secret_key']);
         $modeLabel = str_starts_with($secretKey, 'sk_live_') ? 'LIVE MODE (Real GCash / GoTyme QR Ph)' : 'TEST MODE (Sandbox)';
 
+        // Live-verify the PayMongo Secret Key before saving so expired/revoked keys are caught immediately
+        if (! app()->runningUnitTests()) {
+            try {
+                $probe = \Illuminate\Support\Facades\Http::withBasicAuth($secretKey, '')
+                    ->acceptJson()
+                    ->timeout(8)
+                    ->get('https://api.paymongo.com/v1/webhooks');
+
+                if ($probe->status() === 401) {
+                    return redirect()->route('admin.dashboard')
+                        ->with('error', 'That PayMongo Secret Key was rejected (401 Invalid/Revoked). Click "Regenerate" in PayMongo Dashboard → Developers and paste the fresh key.');
+                }
+            } catch (\Throwable) {
+                // Allow saving if PayMongo is momentarily unreachable
+            }
+        }
+
         \Illuminate\Support\Facades\DB::table('platform_settings')->updateOrInsert(
             ['key' => 'paymongo_secret_key'],
             ['value' => \Illuminate\Support\Facades\Crypt::encryptString($secretKey), 'updated_at' => $now, 'created_at' => $now],

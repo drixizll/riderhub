@@ -348,6 +348,10 @@ class PayMongoCheckoutService
                 'error_detail' => $response->json('errors.0.detail'),
             ]);
 
+            if ($response->status() === 401) {
+                throw new PayMongoCheckoutException('PayMongo API key is expired or revoked. Please paste a fresh Secret Key in Admin Dashboard → PayMongo Payment Gateway.');
+            }
+
             throw new PayMongoCheckoutException('PayMongo could not start checkout right now. Please try again in a moment.');
         }
 

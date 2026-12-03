@@ -233,9 +233,13 @@
                                 <div class="space-y-2.5 text-xs">
                                     <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
                                         <span class="font-semibold text-slate-500">Email Status</span>
-                                        <span class="font-extrabold {{ $user->email_verified_at ? 'text-emerald-600' : 'text-amber-600' }}">
-                                            {{ $user->email_verified_at ? '✓ Verified' : 'Pending' }}
-                                        </span>
+                                        @if ($user->email_verified_at)
+                                            <span class="font-extrabold text-emerald-600">✓ Verified</span>
+                                        @else
+                                            <a href="{{ route('verification.notice') }}" class="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-600 transition hover:bg-amber-500/25">
+                                                Verify Gmail →
+                                            </a>
+                                        @endif
                                     </div>
                                     <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
                                         <span class="font-semibold text-slate-500">Account Role</span>

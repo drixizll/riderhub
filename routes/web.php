@@ -44,9 +44,9 @@ Route::get('/', function () use ($dashboardRouteForRole) {
 
 Route::get('/dashboard', function () use ($dashboardRouteForRole) {
     return redirect()->route($dashboardRouteForRole(auth()->user()->role));
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
-Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
+Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/bookings', [CustomerBookingController::class, 'index'])->name('bookings.index');
     Route::post('/bookings/clear-history', [CustomerBookingController::class, 'clearHistory'])->name('bookings.clear-history');
@@ -68,7 +68,7 @@ Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->na
     Route::post('/bookings/{booking}/rating', [BookingRatingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.rating');
 });
 
-Route::middleware(['auth', 'verified', 'role:rider'])->prefix('rider')->name('rider.')->group(function () {
+Route::middleware(['auth', 'role:rider'])->prefix('rider')->name('rider.')->group(function () {
     Route::get('/dashboard', [RiderBookingController::class, 'dashboard'])->name('dashboard');
     Route::get('/earnings/export/pdf', [ReportController::class, 'riderPdf'])->middleware('throttle:10,1')->name('earnings.export.pdf');
     Route::get('/bookings', [RiderBookingController::class, 'index'])->name('bookings.index');
@@ -80,7 +80,7 @@ Route::middleware(['auth', 'verified', 'role:rider'])->prefix('rider')->name('ri
     Route::post('/locations', [RiderLocationController::class, 'store'])->name('locations.store');
 });
 
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/database', [AdminDashboardController::class, 'database'])->name('database.index');
     Route::get('/fleet/live', [AdminDashboardController::class, 'liveFleet'])->name('fleet.live');

@@ -17,6 +17,7 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
+        \Illuminate\Support\Facades\Cache::forget('email_verify_sent_lock:'.$request->user()->getKey());
         $request->user()->sendEmailVerificationNotification();
 
         return back()->with('status', 'verification-link-sent');

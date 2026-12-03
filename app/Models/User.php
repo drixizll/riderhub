@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
@@ -123,6 +126,14 @@ class User extends Authenticatable implements MustVerifyEmail
             return;
         }
 
+        // Prevent duplicate double-sends within 5 seconds
+        if (! Cache::add('email_verify_sent_lock:'.$this->getKey(), true, now()->addSeconds(5))) {
+            return;
+        }
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        Cache::put('email_verify_otp:'.$this->getKey(), Hash::make($code), now()->addMinutes(30));
+
         $verificationUrl = URL::temporarySignedRoute(
             'verification.verify',
             Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
@@ -135,6 +146,7 @@ class User extends Authenticatable implements MustVerifyEmail
         try {
             $safeName = e($this->name ?: 'RiderHub User');
             $safeUrl = e($verificationUrl);
+            $safeCode = e($code);
             $html = <<<HTML
 <!doctype html>
 <html>
@@ -146,12 +158,18 @@ class User extends Authenticatable implements MustVerifyEmail
     </div>
     <div style="padding:26px 28px;">
       <p style="margin:0 0 12px;font-size:14px;color:#334155;">Hi <strong>{$safeName}</strong>,</p>
-      <p style="margin:0 0 22px;font-size:14px;line-height:1.65;color:#334155;">
-        Welcome to <strong>RiderHub</strong>! Tap the button below to verify your Gmail address and activate your account for rides, deliveries, live GPS tracking, and AI booking across Misamis Oriental.
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155;">
+        Welcome to <strong>RiderHub</strong>! Enter this <strong>6-digit verification code</strong> on the Verify Gmail page, or tap the button below to activate your account instantly:
       </p>
-      <a href="{$safeUrl}" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#d946ef,#f59e0b);color:#ffffff;text-decoration:none;font-weight:800;font-size:14px;padding:13px 26px;border-radius:12px;">✓ Verify My Gmail Now →</a>
+      <div style="margin:0 0 20px;padding:16px;border-radius:14px;background:#f5f3ff;border:2px dashed #7c3aed;text-align:center;">
+        <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6d28d9;">Your 6-Digit Verification Code</p>
+        <p style="margin:0;font-family:monospace;font-size:32px;font-weight:900;letter-spacing:8px;color:#1e1b4b;">{$safeCode}</p>
+      </div>
+      <div style="text-align:center;">
+        <a href="{$safeUrl}" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#d946ef,#f59e0b);color:#ffffff;text-decoration:none;font-weight:800;font-size:14px;padding:13px 26px;border-radius:12px;">✓ Verify My Gmail Now →</a>
+      </div>
       <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#64748b;">
-        This verification link expires in 60 minutes. If you did not create a RiderHub account, you can safely ignore this email.
+        This code expires in 30 minutes (link expires in 60 minutes). If you did not create a RiderHub account, you can safely ignore this email.
       </p>
       <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;">
         Sent automatically by RiderHub Misamis Oriental (https://riderhub.online).
@@ -162,11 +180,15 @@ class User extends Authenticatable implements MustVerifyEmail
 </html>
 HTML;
 
-            Mail::html($html, function ($mail): void {
-                $mail->to($this->email, $this->name)->subject('RiderHub: Verify Your Gmail Address');
+            Mail::html($html, function ($mail) use ($code): void {
+                $mail->to($this->email, $this->name)->subject("RiderHub Verification Code: {$code}");
             });
-        } catch (\Throwable) {
-            // Never block signup if SMTP is temporarily slow or unreachable
+        } catch (\Throwable $e) {
+            Log::warning('RiderHub Gmail verification email failed.', [
+                'user_id' => $this->getKey(),
+                'email' => $this->email,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 }

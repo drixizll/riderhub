@@ -73,6 +73,7 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
+        $user->sendEmailVerificationNotification();
 
         if ($role === 'rider') {
             User::query()->where('role', 'admin')->get()->each(function (User $admin) use ($user): void {

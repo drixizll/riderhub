@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@riderhub.test',
             'phone' => '+639170000001',
             'role' => 'admin',
-            'password' => bcrypt('123'),
+            'password' => bcrypt('password'),
         ]);
 
         User::factory()->create([
@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'rider@riderhub.test',
             'phone' => '+639170000002',
             'role' => 'rider',
-            'password' => bcrypt('123'),
+            'password' => bcrypt('password'),
         ]);
 
         User::factory()->create([
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'customer@riderhub.test',
             'phone' => '+639170000003',
             'role' => 'customer',
-            'password' => bcrypt('123'),
+            'password' => bcrypt('password'),
         ]);
     }
 }

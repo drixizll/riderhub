@@ -50,9 +50,9 @@ If your local `.env` uses SQLite, ensure the configured database file exists bef
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@riderhub.test` | `123` |
-| Rider | `rider@riderhub.test` | `123` |
-| Customer | `customer@riderhub.test` | `123` |
+| Admin | `admin@riderhub.test` | `password` |
+| Rider | `rider@riderhub.test` | `password` |
+| Customer | `customer@riderhub.test` | `password` |
 
 These intentionally weak seeded credentials are for local demonstration only and are separate from the strong-password rules on public registration. Change or remove them before deploying anywhere accessible to others.
 

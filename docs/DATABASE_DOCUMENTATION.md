@@ -4,6 +4,7 @@
 **Live Application:** https://riderhub.online  
 **Live API:** https://api.riderhub.online  
 **Live Masked Database Viewer (Admin Only):** https://riderhub.online/admin/database  
+**Admin Demo Account (for Instructor / Evaluator):** Email: `admin@riderhub.test` | Password: `password` *(Sign in at https://riderhub.online/login)*  
 **Repository:** https://github.com/drixizll/riderhub  
 
 ---
